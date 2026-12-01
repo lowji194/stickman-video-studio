@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Render / voice-over output
+examples/out/
+*.mp4
+*.mp3
+*.wav
+*.srt
+*.ass
+*.mov
+out/
+proj/
+work/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

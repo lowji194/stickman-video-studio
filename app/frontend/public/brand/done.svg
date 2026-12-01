@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round">
+  <title>A finished video ready to play</title>
+  <rect x="46" y="33" width="102" height="145" rx="8" fill="#000" opacity=".25"/>
+  <path fill="#F6F1E7" stroke="#232323" stroke-opacity=".3" stroke-width="1.5" d="M48 27c26 0 57 1 86 0 5 0 8 3 8 8l-1 129c0 5-3 8-8 8-27-1-58 0-86 0-5 0-8-3-8-8l1-129c0-5 3-8 8-8Z"/>
+  <g fill="none" stroke="#232323" stroke-width="2" opacity=".2">
+    <path d="M57 128q13-2 26 0t39-1M57 138q18-2 33 0t27 0M57 148q14-1 29 0t14-1"/>
+  </g>
+  <path fill="none" stroke="#349654" stroke-width="5" d="M60 88q10 10 21 23c10-16 26-36 42-52l3-3"/>
+  <circle cx="144" cy="148" r="27" fill="#DDBE7C" stroke="#1F2025" stroke-width="4"/>
+  <path fill="#232323" d="M138 137q0-2 2-1l17 10q2 1 0 3l-17 10q-2 1-2-1Z"/>
+</svg>

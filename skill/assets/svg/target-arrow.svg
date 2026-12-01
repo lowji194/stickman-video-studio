@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 190" fill="none" stroke="#282828" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="91" cy="101" r="80"/>
+<circle cx="91" cy="101" r="55"/>
+<circle cx="91" cy="101" r="29" data-fill="#F5C4C4"/>
+<path d="M91 101 L181 21"/>
+<path d="M91 101 L97 81 M91 101 L112 98"/>
+<path d="M156 43 L156 24 L181 10 V21 L199 23 L179 43 Z" data-fill="#FAEEB4"/>
+<path d="M156 43 L181 21"/>
+</svg>

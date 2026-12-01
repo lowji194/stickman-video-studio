@@ -1,0 +1,19 @@
+{
+  "name": "video-finisher",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Khâu hoàn thiện video: intro, chuyển cảnh, outro, nhạc nền (HyperFrames + ffmpeg)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "finish": "node finish.mjs"
+  },
+  "dependencies": {
+    "@hyperframes/shader-transitions": "0.8.134",
+    "gsap": "3.14.2",
+    "hyperframes": "0.8.134"
+  }
+}

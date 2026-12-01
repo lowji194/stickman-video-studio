@@ -1,0 +1,6 @@
+# Engine vẽ tay (app/requirements.txt đã gồm các thư viện này)
+Pillow>=10
+# Giọng Edge + mốc thời gian từng chữ: cần edge-tts 7 trở lên (WordBoundary)
+edge-tts>=7
+# ffmpeg đi kèm, không cần cài riêng
+imageio-ffmpeg>=0.4

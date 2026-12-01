@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 360" stroke-linecap="round" stroke-linejoin="round">
+  <title>A pencil drawing the next story</title>
+  <defs>
+    <g id="pencil">
+      <path fill="#E9D3A8" d="M-6-23 0 0 6-23 3-26 0-23-3-26Z"/>
+      <path fill="#232323" d="M-1.8-7 0 0l1.8-7Z"/>
+      <path fill="#DDBE7C" d="M-6-109H6v86l-3-3-3 3-3-3-3 3Z"/>
+      <path fill="#C9A868" d="M-4-109h2v84l-1-1-1 1ZM3-109h3v86l-3-3Z"/>
+      <path fill="#A09F9B" d="M-6-116H6v9H-6Z"/>
+      <path fill="none" stroke="#F2F1EE" stroke-opacity=".45" stroke-width="1" d="M-5-113H5m-10 3H5"/>
+      <path fill="#D6582C" fill-opacity=".8" d="M-6-116v-7q0-4 4-4h4q4 0 4 4v7Z"/>
+    </g>
+  </defs>
+  <g transform="rotate(-3 129 168)">
+    <rect x="54" y="30" width="162" height="288" rx="11" fill="#000" opacity=".25"/>
+    <rect x="48" y="24" width="162" height="288" rx="11" fill="#F6F1E7" stroke="#232323" stroke-opacity=".3" stroke-width="1.5"/>
+    <g fill="none" stroke="#232323" stroke-width="3">
+      <path d="M135 88c-13-6-30 2-32 17-2 14 8 27 22 28 14 1 25-9 25-23 0-12-9-24-21-24"/>
+      <path d="M126 134c-1 25 1 49 5 72"/>
+      <path d="M127 151c-12 7-23 18-33 30m34-30 23-7q6-2 8-8l11-24"/>
+      <path d="M131 206c-13 21-24 43-37 66l-9 2"/>
+      <path d="M131 206c9 12 17 25 24 38"/>
+      <path d="m155 244 15 25 12 1" stroke-dasharray="2 6" opacity=".25"/>
+      <path d="M78 286q25-3 48-1t57-1" opacity=".25"/>
+    </g>
+    <path fill="none" stroke="#D6582C" stroke-width="3" d="m165 97-3-8m14 6 3-10m7 16 9-4"/>
+    <use href="#pencil" transform="translate(155 244) rotate(34) scale(.88)"/>
+  </g>
+</svg>

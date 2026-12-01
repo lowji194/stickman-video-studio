@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* IBM Plex Sans/Mono (đóng gói sẵn trong public/fonts/plex, đủ dấu tiếng Việt, chạy offline).
+   Be Vietnam Pro giữ làm phương án dự phòng. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex/IBMPlexMono-vietnamese-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex/IBMPlexMono-latin-ext-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex/IBMPlexMono-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex/IBMPlexMono-vietnamese-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex/IBMPlexMono-latin-ext-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex/IBMPlexMono-latin-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/plex/IBMPlexSans-vietnamese.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/plex/IBMPlexSans-latin-ext.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/plex/IBMPlexSans-latin.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/fonts/BeVietnamPro-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Bảng điều khiển xanh đen: nền navy rất tối, khung viền mảnh, nhấn xanh dương,
+   trạng thái xanh lá / hổ phách — dịu mắt khi làm việc lâu, không chói */
+:root {
+  --sidebar: 12 15 23;      /* #0c0f17 */
+  --bg: 15 20 30;           /* #0f141e */
+  --panel: 20 27 41;        /* #141b29 */
+  --raised: 27 33 52;       /* #1b2134 */
+  --hover: 32 39 60;        /* #20273c */
+  --line: 41 48 62;         /* #29303e */
+  --line-strong: 56 64 84;  /* #384054 */
+  --fg: 226 231 240;
+  --fg-2: 152 162 182;
+  --fg-3: 106 116 138;
+  --brand: 102 152 249;     /* #6698f9 — nhấn, liên kết, thanh tiến độ */
+  --brand-deep: 59 130 246; /* #3b82f6 — nền nút chính */
+  --on-brand: 255 255 255;
+  --paper: 246 241 231;
+  --ink: 35 35 35;
+  --ok: 63 209 148;         /* #3fd194 */
+  --danger: 242 104 104;
+  --warn: 236 178 86;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  /* điện thoại: chiều cao thật của khung nhìn (không bị thanh địa chỉ Safari che) */
+  @supports (height: 100dvh) {
+    #root {
+      height: 100dvh;
+    }
+  }
+  body {
+    @apply bg-bg text-fg font-sans text-base antialiased;
+    font-feature-settings: "tnum" 0;
+    font-size: 14px;
+  }
+  ::selection {
+    background: rgb(var(--brand) / 0.32);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+  /* thanh cuộn mảnh hợp nền tối */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line-strong)) transparent;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* số liệu kỹ thuật (thời lượng, kích thước, mã) */
+  .num {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  /* nền chấm mờ cho vùng canvas, như mặt bàn dựng */
+  .canvas-grid {
+    background-color: rgb(var(--bg));
+    background-image: radial-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+/* Màn hình làm việc (components/StudioLayout.tsx). Dưới 1024 px: một cột, chỉ hiện cột đang chọn. */
+@media (max-width: 1023px) {
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-body[data-pane="list"] > :not(:nth-child(1)),
+  .studio-body[data-pane="stage"] > :not(:nth-child(2)),
+  .studio-body[data-pane="edit"] > :not(:nth-child(3)) {
+    display: none;
+  }
+  .studio-body > * {
+    border-left-width: 0;
+    border-right-width: 0;
+  }
+}
+/* Nút phụ trên thanh trên chỉ còn biểu tượng khi hẹp hơn 1280 px (tên vẫn đọc được bằng trình đọc màn hình) */
+@media (max-width: 1279px) {
+  .hdr-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

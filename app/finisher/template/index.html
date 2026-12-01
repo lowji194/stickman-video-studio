@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width={{W}}, height={{H}}" />
+    <!-- Mẫu composition của khâu hoàn thiện. finish.mjs thay các {{...}} rồi render bằng HyperFrames. -->
+    <script src="assets/gsap.min.js"></script>
+{{EXTRA_HEAD}}
+    <style>
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        src: url("assets/BeVietnamPro-Regular.ttf") format("truetype");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        src: url("assets/BeVietnamPro-SemiBold.ttf") format("truetype");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "Patrick Hand";
+        src: url("assets/PatrickHand-Regular.ttf") format("truetype");
+      }
+      :root {
+        --paper: {{PAPER}};
+        --ink: #28282a;
+        --muted: #808084;
+        --rule: #c8c4bc;
+        --accent: #d6582c;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: {{W}}px;
+        height: {{H}}px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      #root {
+        position: relative;
+        width: {{W}}px;
+        height: {{H}}px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: {{W}}px;
+        height: {{H}}px;
+        overflow: hidden;
+        background: var(--paper);
+        /* mặt nạ cho kiểu chuyển cảnh "wipe": --w chạy từ -20% tới 120%, mép mềm 16% */
+        --w: 120%;
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--w) - 16%), transparent var(--w));
+        mask-image: linear-gradient(90deg, #000 calc(var(--w) - 16%), transparent var(--w));
+      }
+      /* dải mép giấy rất nhạt chạy theo mép lau */
+      #wipe-edge {
+        position: absolute;
+        top: -40px;
+        left: 0;
+        width: 220px;
+        height: calc({{H}}px + 80px);
+        z-index: 50;
+        opacity: 0;
+        pointer-events: none;
+        background: linear-gradient(90deg, rgba(120, 100, 70, 0) 0%, rgba(120, 100, 70, 0.04) 55%,
+          rgba(120, 100, 70, 0.07) 72%, rgba(255, 253, 248, 0.35) 80%, rgba(255, 253, 248, 0) 100%);
+      }
+      /* ảnh tĩnh khung đầu / khung cuối của từng cảnh (để chuyển cảnh) */
+      .scene img.still {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .scene img.still.last {
+        opacity: 0;
+      }
+      /* dòng tên series ở đỉnh — cùng vị trí, cỡ chữ, màu với header đã vẽ trong các cảnh */
+      .header {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: {{HEADER_Y}}px;
+        text-align: center;
+        font-family: "Be Vietnam Pro", sans-serif;
+        font-size: 30px;
+        line-height: normal;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .header span {
+        position: relative;
+        display: inline-block;
+      }
+      .header span::after {
+        content: "";
+        position: absolute;
+        left: -6px;
+        right: -6px;
+        top: 43.5px;
+        height: 2px;
+        background: var(--rule);
+      }
+      /* khối chữ giữa khung (tên video / lời mời theo dõi) */
+      .card {
+        position: absolute;
+        left: {{CARD_L}}px;
+        right: {{CARD_R}}px;
+        top: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .line {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+        font-family: "Patrick Hand", "Be Vietnam Pro", sans-serif;
+        color: var(--ink);
+      }
+      .line .ink {
+        display: inline-block;
+        clip-path: inset(-30% 101% -30% -4%);
+      }
+      /* bút chì nhỏ chạy theo mép chữ đang hiện ra */
+      .pencil {
+        position: absolute;
+        left: 0;
+        bottom: 18%;
+        width: 100%;
+        height: 0;
+        opacity: 0;
+      }
+      .pencil svg {
+        position: absolute;
+        left: -6px;
+        bottom: -4px;
+        width: 84px;
+        height: 84px;
+        overflow: visible;
+      }
+      .title .line {
+        font-size: {{TITLE_SIZE}}px;
+        line-height: 1.18;
+      }
+      .underline {
+        width: 560px;
+        height: 40px;
+        margin-top: 6px;
+        overflow: visible;
+      }
+      .cta .line {
+        font-size: 76px;
+        line-height: 1.2;
+      }
+      .arrow {
+        width: 220px;
+        height: 230px;
+        margin-top: 26px;
+        margin-left: 160px;
+        overflow: visible;
+      }
+      .draw path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="finish"
+      data-start="0"
+      data-duration="{{DURATION}}"
+      data-width="{{W}}"
+      data-height="{{H}}"
+      data-fps="{{FPS}}"
+    >
+{{SCENES}}
+    </div>
+    <script>
+      window.__FIN = {{CONFIG}};
+    </script>
+    <script>
+{{TIMELINE_JS}}
+    </script>
+{{EXTRA_TAIL}}
+  </body>
+</html>

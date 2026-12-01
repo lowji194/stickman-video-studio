@@ -1,0 +1,688 @@
+{
+ "source": "myinstants.com",
+ "items": [
+  {
+   "id": "pencil",
+   "group": "ve",
+   "label": "Bút chì viết",
+   "hint": "nền nhỏ khi bút đang vẽ nét",
+   "duration": 6.362,
+   "loop": true,
+   "source": "https://www.myinstants.com/media/sounds/pencil-writing.mp3"
+  },
+  {
+   "id": "pencil_close",
+   "group": "ve",
+   "label": "Bút chì sát mic",
+   "hint": "nền vẽ, chất giấy rõ hơn",
+   "duration": 11.866,
+   "loop": true,
+   "source": "https://www.myinstants.com/media/sounds/398271__inspectorj__pencil-writing-close-b.mp3"
+  },
+  {
+   "id": "page_turn",
+   "group": "ve",
+   "label": "Lật trang",
+   "hint": "sang chương, sang ý mới",
+   "duration": 0.393,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/page-turnning-sound.mp3"
+  },
+  {
+   "id": "paper_crumple",
+   "group": "ve",
+   "label": "Vò giấy",
+   "hint": "bỏ ý cũ, thất bại, làm lại",
+   "duration": 3,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/paper-crumpling.mp3"
+  },
+  {
+   "id": "paper_rip",
+   "group": "ve",
+   "label": "Xé giấy",
+   "hint": "phá bỏ, chia tay, huỷ hợp đồng",
+   "duration": 0.645,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/paper-ripping.mp3"
+  },
+  {
+   "id": "stamp",
+   "group": "ve",
+   "label": "Đóng dấu",
+   "hint": "duyệt, chốt, xác nhận",
+   "duration": 0.065,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/stamp.mp3"
+  },
+  {
+   "id": "whoosh",
+   "group": "chuyen",
+   "label": "Vút",
+   "hint": "chuyển cảnh, vật bay vào",
+   "duration": 0.496,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/whoosh-sfx.mp3"
+  },
+  {
+   "id": "whoosh_fast",
+   "group": "chuyen",
+   "label": "Vút nhanh",
+   "hint": "chuyển nhanh, chạy vụt qua",
+   "duration": 0.965,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/fast-whoosh.mp3"
+  },
+  {
+   "id": "swoosh",
+   "group": "chuyen",
+   "label": "Lướt",
+   "hint": "trượt sang, gửi đi",
+   "duration": 0.347,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/swoosh-sound-effects.mp3"
+  },
+  {
+   "id": "later",
+   "group": "chuyen",
+   "label": "Một lúc sau",
+   "hint": "nhảy thời gian kiểu hài",
+   "duration": 2.172,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/a-few-moments-later-hd.mp3"
+  },
+  {
+   "id": "pop",
+   "group": "nhan",
+   "label": "Bóp",
+   "hint": "hình hoặc chữ hiện ra",
+   "duration": 0.267,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/pop_7e9Is8L.mp3"
+  },
+  {
+   "id": "pop_cute",
+   "group": "nhan",
+   "label": "Bóp dễ thương",
+   "hint": "biểu tượng nhỏ, cảm xúc vui",
+   "duration": 1,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/anime-pop-sfx.mp3"
+  },
+  {
+   "id": "boom",
+   "group": "nhan",
+   "label": "Boom (vine)",
+   "hint": "câu hook, con số gây sốc",
+   "duration": 1.195,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/vine-boom.mp3"
+  },
+  {
+   "id": "ding",
+   "group": "nhan",
+   "label": "Ding ý tưởng",
+   "hint": "nảy ra ý, mẹo hay",
+   "duration": 1.687,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/ding-sound-effect_2.mp3"
+  },
+  {
+   "id": "correct",
+   "group": "nhan",
+   "label": "Trả lời đúng",
+   "hint": "làm đúng, thành công",
+   "duration": 1.267,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/correct.mp3"
+  },
+  {
+   "id": "wrong",
+   "group": "nhan",
+   "label": "Trả lời sai",
+   "hint": "làm sai, sai lầm",
+   "duration": 1.524,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/wrong_5.mp3"
+  },
+  {
+   "id": "buzzer",
+   "group": "nhan",
+   "label": "Còi sai",
+   "hint": "bác bỏ, không được",
+   "duration": 1.138,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/buzzer-incorrect.mp3"
+  },
+  {
+   "id": "error",
+   "group": "nhan",
+   "label": "Lỗi rè",
+   "hint": "trục trặc, máy hỏng",
+   "duration": 1.295,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/error-glitch.mp3"
+  },
+  {
+   "id": "tada",
+   "group": "nhan",
+   "label": "Ta-da",
+   "hint": "kết quả, tiết lộ",
+   "duration": 1.354,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/ta-da_yrvBrlS.mp3"
+  },
+  {
+   "id": "sparkle",
+   "group": "nhan",
+   "label": "Lấp lánh",
+   "hint": "đẹp lên, mới tinh, phép màu",
+   "duration": 1.497,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/fairy-sparkle.mp3"
+  },
+  {
+   "id": "magic",
+   "group": "nhan",
+   "label": "Phép thuật",
+   "hint": "biến hoá, giải pháp xuất hiện",
+   "duration": 1.494,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/magic-fairy.mp3"
+  },
+  {
+   "id": "heaven",
+   "group": "nhan",
+   "label": "Nhạc thiên đường",
+   "hint": "khoảnh khắc ngộ ra, quá tuyệt",
+   "duration": 5,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/heavenly-music-gaming-sound-effect-hd-mp3cut.mp3"
+  },
+  {
+   "id": "bell",
+   "group": "nhan",
+   "label": "Chuông đấu",
+   "hint": "bắt đầu, vào trận",
+   "duration": 3,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/boxing-bell-single.mp3"
+  },
+  {
+   "id": "cash",
+   "group": "tien",
+   "label": "Cha-ching",
+   "hint": "tiền vào, mua bán, tiết kiệm",
+   "duration": 0.799,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/cash-register-cha-ching-soundbible_oIN71m1.mp3"
+  },
+  {
+   "id": "money",
+   "group": "tien",
+   "label": "Tiền rơi",
+   "hint": "nhiều tiền, hoàn tiền",
+   "duration": 3,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/money-soundfx.mp3"
+  },
+  {
+   "id": "xo_so",
+   "group": "tien",
+   "label": "Nhạc xổ số",
+   "hint": "trúng thưởng, may mắn",
+   "duration": 6,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/nhac-xo-so.mp3"
+  },
+  {
+   "id": "tick",
+   "group": "cam",
+   "label": "Đồng hồ tích tắc",
+   "hint": "chờ đợi, hạn chót",
+   "duration": 3.24,
+   "loop": true,
+   "source": "https://www.myinstants.com/media/sounds/clock-tick.mp3"
+  },
+  {
+   "id": "heartbeat",
+   "group": "cam",
+   "label": "Tim đập",
+   "hint": "hồi hộp, lo lắng",
+   "duration": 8,
+   "loop": true,
+   "source": "https://www.myinstants.com/media/sounds/heart-beat-sound-effect.mp3"
+  },
+  {
+   "id": "suspense",
+   "group": "cam",
+   "label": "Hồi hộp bất ngờ",
+   "hint": "bước ngoặt, phát hiện",
+   "duration": 1.166,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/sudden-suspense-sound-effect.mp3"
+  },
+  {
+   "id": "dun_dun",
+   "group": "cam",
+   "label": "Dun dun dun",
+   "hint": "kịch tính kiểu hài",
+   "duration": 4,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/dun-dun-dun-sound-effect-brass_8nFBccR.mp3"
+  },
+  {
+   "id": "dramatic",
+   "group": "cam",
+   "label": "Drama TikTok",
+   "hint": "plot twist",
+   "duration": 6,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/bgc-dramatic-music-tiktok-drama-effect-audio-tiktok-new-trend_LYggtlV.mp3"
+  },
+  {
+   "id": "riser",
+   "group": "cam",
+   "label": "Dồn nén",
+   "hint": "dẫn tới cao trào",
+   "duration": 6,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/cinematic-suspense-riser.mp3"
+  },
+  {
+   "id": "sad",
+   "group": "cam",
+   "label": "Violin buồn",
+   "hint": "buồn, thất bại, tội nghiệp",
+   "duration": 4.552,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/tf_nemesis.mp3"
+  },
+  {
+   "id": "sad_trombone",
+   "group": "cam",
+   "label": "Kèn thất bại",
+   "hint": "hỏng, thua (hài)",
+   "duration": 3.274,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/sadtrombone.swf.mp3"
+  },
+  {
+   "id": "fail",
+   "group": "cam",
+   "label": "Fail (SpongeBob)",
+   "hint": "thất bại kiểu hài",
+   "duration": 3.38,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/spongebob-fail.mp3"
+  },
+  {
+   "id": "cricket",
+   "group": "cam",
+   "label": "Dế kêu",
+   "hint": "im lặng ngượng ngùng",
+   "duration": 3.96,
+   "loop": true,
+   "source": "https://www.myinstants.com/media/sounds/awkward-cricket-sound-effect.mp3"
+  },
+  {
+   "id": "shocked",
+   "group": "cam",
+   "label": "Sốc",
+   "hint": "ngạc nhiên mạnh",
+   "duration": 1.254,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/shocked-sound-effect.mp3"
+  },
+  {
+   "id": "gasp",
+   "group": "cam",
+   "label": "Đám đông há hốc",
+   "hint": "ai cũng bất ngờ",
+   "duration": 1.033,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/gasp_SJHmiqB.mp3"
+  },
+  {
+   "id": "huh",
+   "group": "cam",
+   "label": "Huh?",
+   "hint": "khó hiểu, ngơ ngác",
+   "duration": 0.625,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/huh_37bAoRo.mp3"
+  },
+  {
+   "id": "bruh",
+   "group": "cam",
+   "label": "Bruh",
+   "hint": "cạn lời",
+   "duration": 0.708,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/movie_1.mp3"
+  },
+  {
+   "id": "wow",
+   "group": "cam",
+   "label": "Wow (anime)",
+   "hint": "trầm trồ",
+   "duration": 3.852,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3"
+  },
+  {
+   "id": "omg_wow",
+   "group": "cam",
+   "label": "Oh my god, wow",
+   "hint": "quá đỉnh",
+   "duration": 6.396,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/omgwow.mp3"
+  },
+  {
+   "id": "laugh",
+   "group": "cam",
+   "label": "Khán giả cười",
+   "hint": "chuyện buồn cười",
+   "duration": 4.948,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/audience-laughing.mp3"
+  },
+  {
+   "id": "clap",
+   "group": "cam",
+   "label": "Vỗ tay",
+   "hint": "khen, thành công",
+   "duration": 5,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/tieng-vo-tay.mp3"
+  },
+  {
+   "id": "cheer",
+   "group": "cam",
+   "label": "Trẻ con reo",
+   "hint": "ăn mừng",
+   "duration": 4,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/kids_cheering.mp3"
+  },
+  {
+   "id": "yay",
+   "group": "cam",
+   "label": "Yay",
+   "hint": "vui nhỏ",
+   "duration": 3,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/kids-saying-yay-sound-effect_3.mp3"
+  },
+  {
+   "id": "punch",
+   "group": "hai",
+   "label": "Đấm",
+   "hint": "va chạm, bị đánh gục",
+   "duration": 0.769,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/punch-gaming-sound-effect-hd_RzlG1GE.mp3"
+  },
+  {
+   "id": "bonk",
+   "group": "hai",
+   "label": "Bonk",
+   "hint": "gõ đầu, tỉnh ra",
+   "duration": 0.397,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/bonk_7zPAD7C.mp3"
+  },
+  {
+   "id": "boing",
+   "group": "hai",
+   "label": "Boing",
+   "hint": "nảy lên, bật lại",
+   "duration": 1.562,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/cartoon-boing_7vRWDlc.mp3"
+  },
+  {
+   "id": "slip",
+   "group": "hai",
+   "label": "Trượt ngã",
+   "hint": "vấp, sai một li",
+   "duration": 0.198,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/cartoonslip.mp3"
+  },
+  {
+   "id": "thunder",
+   "group": "hai",
+   "label": "Sấm",
+   "hint": "tin dữ, sếp nổi giận",
+   "duration": 5,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/thunder-sound-effect.mp3"
+  },
+  {
+   "id": "notify",
+   "group": "doi",
+   "label": "Tin nhắn đến",
+   "hint": "có tin nhắn, thông báo",
+   "duration": 2,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/message-received_kJCKziQ.mp3"
+  },
+  {
+   "id": "ring",
+   "group": "doi",
+   "label": "Chuông Zalo",
+   "hint": "có người gọi",
+   "duration": 5,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/nhac-chuong-zalo-cuoc-goi-den.mp3"
+  },
+  {
+   "id": "typing",
+   "group": "doi",
+   "label": "Gõ phím",
+   "hint": "làm việc trên máy",
+   "duration": 4.375,
+   "loop": true,
+   "source": "https://www.myinstants.com/media/sounds/keyboard-typing.mp3"
+  },
+  {
+   "id": "click",
+   "group": "doi",
+   "label": "Click chuột",
+   "hint": "bấm nút, chọn",
+   "duration": 0.261,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/mouse-click-sound.mp3"
+  },
+  {
+   "id": "camera",
+   "group": "doi",
+   "label": "Chụp ảnh",
+   "hint": "chụp, ghi lại",
+   "duration": 0.428,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/camera_zLdd1zp.mp3"
+  },
+  {
+   "id": "chuong_chua",
+   "group": "doi",
+   "label": "Chuông chùa",
+   "hint": "tĩnh tâm, giác ngộ",
+   "duration": 1.895,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/chuong-chua.mp3"
+  },
+  {
+   "id": "vn_oi_doi_oi",
+   "group": "vn",
+   "label": "Ối dồi ôi",
+   "hint": "ngạc nhiên, chê",
+   "duration": 0.94,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/y2mate-mp3cut_d1tt0z9.mp3"
+  },
+  {
+   "id": "vn_toi_cong_chuyen",
+   "group": "vn",
+   "label": "Gòi gòi tới công chuyện",
+   "hint": "sắp có chuyện",
+   "duration": 2.172,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/goi-goi-toi-cong-chuyen.mp3"
+  },
+  {
+   "id": "vn_ghe_chua",
+   "group": "vn",
+   "label": "Ghê chưa ghê chưa",
+   "hint": "khoe, tự hào",
+   "duration": 4.888,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/ghe-chua-ghe-chua.mp3"
+  },
+  {
+   "id": "vn_10_diem",
+   "group": "vn",
+   "label": "10 điểm",
+   "hint": "quá chuẩn",
+   "duration": 3.807,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/10-diem.mp3"
+  },
+  {
+   "id": "vn_chua_gap",
+   "group": "vn",
+   "label": "Chưa gặp bao giờ luôn",
+   "hint": "lạ lùng",
+   "duration": 4.016,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/chua-gap-bao-gio-luon.mp3"
+  },
+  {
+   "id": "vn_thay_ba_cuoi",
+   "group": "vn",
+   "label": "Thầy Ba cười",
+   "hint": "cười chế giễu",
+   "duration": 10,
+   "keep": 1.8,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/thay-giao-ba-cuoi.mp3"
+  },
+  {
+   "id": "vn_be_cuoi",
+   "group": "vn",
+   "label": "Cậu bé cười",
+   "hint": "cười thích thú",
+   "duration": 5.741,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/boy-laugh-cau-be-cuoi.mp3"
+  },
+  {
+   "id": "vn_khoan",
+   "group": "vn",
+   "label": "Khoan, dừng khoảng chừng 2 giây",
+   "hint": "dừng lại, chú ý",
+   "duration": 2.046,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/khoan-dung-khoang-chung-la-2-giay.mp3"
+  },
+  {
+   "id": "vn_ua_jz",
+   "group": "vn",
+   "label": "Ủa j zợ",
+   "hint": "ngơ ngác",
+   "duration": 6.987,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/ua-j-zo.mp3"
+  },
+  {
+   "id": "vn_gi_vay_troi",
+   "group": "vn",
+   "label": "Gì vậy trời",
+   "hint": "bực, khó tin",
+   "duration": 10,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/gi-vay-troi.mp3"
+  },
+  {
+   "id": "vn_chay_di",
+   "group": "vn",
+   "label": "Chạy đi các cháu ơi",
+   "hint": "nguy hiểm, tránh xa",
+   "duration": 4.469,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/chay-di-cac-chau-oi.mp3"
+  },
+  {
+   "id": "vn_cuu_tui",
+   "group": "vn",
+   "label": "Trời ơi cứu tui",
+   "hint": "bế tắc",
+   "duration": 6.223,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/troi-oi-cuu-tui-troi-oi.mp3"
+  },
+  {
+   "id": "vn_da_lam_gi_dau",
+   "group": "vn",
+   "label": "Đã làm gì đâu",
+   "hint": "oan, vô tội",
+   "duration": 4.954,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/da-lam-gi-dau.mp3"
+  },
+  {
+   "id": "vn_hao_han",
+   "group": "vn",
+   "label": "Hảo hán",
+   "hint": "nể phục",
+   "duration": 2.393,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/hao-han.mp3"
+  },
+  {
+   "id": "vn_boc_phet",
+   "group": "vn",
+   "label": "Thôi mày đừng có bốc phét",
+   "hint": "không tin, nói quá",
+   "duration": 8.006,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/thoi-thoi-may-dung-co-boc-phet.mp3"
+  },
+  {
+   "id": "vn_vinh_biet",
+   "group": "vn",
+   "label": "Xin vĩnh biệt cụ",
+   "hint": "toang, kết thúc",
+   "duration": 4.374,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/xin-vinh-biet-cu.mp3"
+  },
+  {
+   "id": "vn_sap_toi_roi",
+   "group": "vn",
+   "label": "Sắp tới rồi",
+   "hint": "chờ mong",
+   "duration": 10,
+   "loop": false,
+   "source": "https://www.myinstants.com/media/sounds/sap-toi-roi-sap-toi-roi.mp3"
+  },
+  {
+   "id": "sizzle",
+   "group": "doi",
+   "label": "Xèo chảo",
+   "hint": "nấu ăn, rán, chiên, tự làm đồ ăn",
+   "duration": 3.02,
+   "source": "https://www.myinstants.com/media/sounds/sizzle-cooking.mp3"
+  },
+  {
+   "id": "thug_life",
+   "group": "hai",
+   "label": "Thug life",
+   "hint": "nhạc nền lúc tự tin, sĩ, ngầu, đeo kính pixel",
+   "duration": 9.979,
+   "source": "https://www.myinstants.com/media/sounds/snoop-dogg-base-instrumental-mp3cut.mp3"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+# Dữ liệu và môi trường trên máy (cấu hình, API key, dự án)
+app/data/
+app/.venv/
+skill/.venv/
+.venv/
+
+# Node
+app/frontend/node_modules/
+app/finisher/node_modules/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+
+# Tiếng hiệu ứng: tải về khi chạy (python skill/scripts/sfx.py --fetch), không đưa vào repo
+skill/assets/sfx/*.mp3
+
+# Tạm
+*.tmp.jpg
+*.part.mp3
+_ffmpeg_err_*.log
+.DS_Store
+.env
