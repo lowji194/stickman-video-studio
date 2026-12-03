@@ -49,6 +49,11 @@ FRAMES = {
         "card_l": 110, "card_r": 170,
     },
     "9x16_full": FULL,
+    "16x9": {
+        "size": (1920, 1080), "k": .62, "ox": 625, "oy": 14,
+        "header_y": 35, "wm_y": 40, "wm_right": 48,
+        "cap_y": 985, "cap_w": 1620, "card_l": 120, "card_r": 120,
+    },
     "cover": {
         "size": (1080, 1920),
         # vùng vẽ gốc -> x 200–880, y ~800–1660 (lưới trang cá nhân TikTok cắt ảnh bìa còn 3:4 ở giữa)
@@ -59,7 +64,7 @@ FRAMES = {
     },
 }
 DEFAULT = "9x16"
-LABELS = {"4x5": "1080 × 1350 · 4:5", "9x16": "1080 × 1920 · 9:16", "9x16_full": "1080 × 1920 · 9:16"}
+LABELS = {"16x9": "1920 × 1080 · 16:9", "4x5": "1080 × 1350 · 4:5", "9x16": "1080 × 1920 · 9:16", "9x16_full": "1080 × 1920 · 9:16"}
 
 
 def frame_id(settings):

@@ -25,10 +25,10 @@ The audience is young Vietnamese people (Gen Z and young millennials) scrolling 
 
 Pick one point of view for the whole video and keep it:
 
-- **Narrator talking to the viewer** ("mình", "bạn"): the viewer is the one with the problem. Draw the viewer as an unnamed stick figure (no `text` label), or draw no person at all.
+- **Narrator talking to the viewer** ("mình", "bạn"): the viewer is the one with the problem. Draw the viewer as an unnamed stick figure (no `text` label); keep a visible character in almost every scene.
 - **A named character's story** ("Linh", "Tuấn"): the narration introduces the character by name, with one detail that makes them real, the first time they appear on screen ("Linh, sinh viên năm hai, tháng nào cũng cháy túi vì săn sale"). A name under a stick figure must already have been spoken in that shot or an earlier one; a person who appears on screen without being introduced looks random.
 
-Do not mix the two in one shot (the narrator says "bạn" while the drawing shows Linh). Keep the main character drawn the same way across shots (same mood logic, same prop) so the viewer recognises them. Add a second character only when the story needs them, and introduce them the same way.
+Do not mix the two in one shot (the narrator says "bạn" while the drawing shows Linh). Use the same character_id and fixed hair, glasses, shirt and shirt_color across shots; change mood, pose and props to tell the story so the viewer recognises them. Add a second character only when the story needs them, and introduce them the same way.
 
 ## Ads and brands
 
@@ -61,10 +61,20 @@ What natural spoken Vietnamese has instead: plain verbs (làm, có, là, dùng);
 - Canvas is 1080 wide × 1920 tall. Coordinates are pixels, origin top-left.
 - Draw only inside x 60–1020, y 150–1380. A header sits above y 140 and captions occupy y 1400–1920; never place anything there.
 - Use the whole drawing area: spread the composition vertically across roughly y 280–1340 instead of crowding it into the top half.
-- Each shot starts on a blank page, so a shot must stand on its own. Use 2–4 elements per shot, arranged with generous whitespace and without overlaps. Big, simple, readable: a stick figure is usually 300–460 tall; on-screen text is 44–72 px, key numbers 120–220 px.
+- Each shot starts on a blank page, so a shot must stand on its own. Use 2–4 elements per shot, arranged with generous whitespace and without overlaps. Big, simple, readable: a primary stick figure is usually 520–800 tall (two characters 380–520); on-screen text is 44–72 px, key numbers 120–220 px.
 - Drawing takes time. Rough natural drawing times: an `arrow` 0.4 s, a `stick` figure 2 s, an `svg` 1.5–3.5 s, a `logo` 1.6 s, a `screen` 2.2 s, and any text about 0.12 s per character on top of its shape (a `box` with "Và nhiều thương hiệu khác" takes 5 s). Keep on-screen text short. The whole picture must be finished about half a second before the shot's narration ends, so the viewer sees the complete drawing while the last words are spoken; the page is wiped right after. Budget the drawings to about 1.5 × the drawing time available, cue the last element around the middle of the final sentence (not on its last words), and when a shot carries a `screen` or a `logo`, give it at most one or two small companions.
 
 - On-screen text uses letters, digits and plain punctuation only. The hand-drawn fonts have no arrows (↑ → ⬇), emoji or symbols like ✓ ★ ❤; write the word ("tăng") or draw an `arrow`, `heart` or `checklist` element instead.
+
+## Stickman storytelling direction
+- Show a named or unnamed stick figure in 85–95% of scenes. Make the character the main subject, with clearly visible face and action; avoid text-only pages. Use ordinary human stick figures only, no animal mascot.
+- Start with a close-up reaction or character plus hook. Alternate close, medium and full-body compositions; use visual continuity and color-coded props rather than repeated captions or charts.
+- Use `style: "story"`, stable `character_id`, optional hair, glasses and shirt, and the allowed mood/pose/motion lists. Example: {"x":420,"y":320,"h":660,"character_id":"minh","hair":"side_part","shirt":true,"shirt_color":"blue","mood":"worried","pose":"phone","prop":"phone","motion":"look_phone"}.
+- A `scene` is an optional group of three small contextual objects. Keep it behind or away from characters, typically x=100, y=180, w=840, h=200; avoid covering faces. Use sparingly due to drawing time.
+- After drawing, characters may have gentle motion; optional keyframes [{ "at": 0.5, "mood": "worried", "pose": "think" }] change reaction after drawing finishes; use one relevant action, not decorative motion for every element. Camera is optional on one element: zoom_in, zoom_out, pan_left, pan_right or closeup; leave safe padding for subtle camera movements.
+- For dialogue and exchange, place two figures facing one another (e.g. x=280 and x=800, h=380–520), choose handshake/give/receive/stop and position a speech bubble or shared prop between them. Use point_left/point_right and contrasting moods. Preserve their identity IDs.
+- For layouts, choose one of: full-body centered (one large character), close-up reaction (large face, body stays within safe area), two-shot (characters side by side), or workplace (character plus a desk or phone). Keep key objects out of faces, titles and subtitles.
+- For cautionary stories: ordinary character, relatable need, tempting situation, decision, consequence, explanation and practical lesson. Do not copy another creator's wording or assert fictional details as facts.
 
 ## Sync rules
 
@@ -88,6 +98,7 @@ Position rule: for `stick`, x is the horizontal center and y is the top of the h
 | arrow | x2, y2, bend | from (x, y) to (x2, y2); bend 0.05–0.15 curves it (default straight) |
 | line | x2, y2, dash | dash: 18 for a dashed line |
 | stick | h, mood (happy, sad, neutral, surprised, angry), arms (down, up, hips, shrug, hold, wave, point), point_to ("left"/"right", for arms point), prop (phone, paper), tie (true/false), text | person; label under the feet. "point" stretches one arm out with a finger, "hold" holds the prop forward |
+| scene | name (preset), w, h | grouped contextual objects; keep separate from the main character |
 | checklist | w, h, rows, text (title), items (list of short strings), checked (number of ticked rows), fill | to-do list / list of points |
 | clock | r, text, hour_angle, minute_angle | angles in degrees, -90 = 12 o'clock |
 | house | w, h, flag (true = school), fill, text | drawn from the svg house / school |

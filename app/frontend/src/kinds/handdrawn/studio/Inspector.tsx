@@ -49,6 +49,7 @@ import { SpeedSlider, VoicePicker } from "@/components/VoicePicker";
 import type { View } from "@/kinds/handdrawn/Studio";
 
 const TYPES: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
+  scene: { label: "Bối cảnh", icon: PersonStanding },
   stick: { label: "Người", icon: PersonStanding },
   text: { label: "Chữ", icon: Type },
   title: { label: "Tiêu đề", icon: Heading },
@@ -244,6 +245,10 @@ function ScenePanel({ project: p, shot, index, count, canEdit, dirty, tts, onEdi
             }
           }}
         />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" size="sm" disabled={!canEdit} onClick={() => onEdit({elements:[...shot.elements,{type:"stick",style:"story",x:540,y:360,h:650,mood:"neutral",pose:"stand",cue:""}]})}>+ Người que</Button>
+          <Button variant="ghost" size="sm" disabled={!canEdit} onClick={() => onEdit({elements:[{type:"scene",name:"office",x:100,y:180,w:840,h:240,cue:""},...shot.elements]})}>+ Bối cảnh</Button>
+        </div>
         <ol className="flex flex-col gap-1">
           {shot.elements.map((el, k) => (
             <ElementRow
@@ -253,6 +258,7 @@ function ScenePanel({ project: p, shot, index, count, canEdit, dirty, tts, onEdi
               projectId={p.id}
               disabled={!canEdit}
               onRemove={() => onEdit({ elements: shot.elements.filter((_, j) => j !== k) })}
+              onCharacter={(patch) => onEdit({ elements: shot.elements.map((e,j) => j===k ? {...e,...patch} : e) })}
               onSfx={(v) =>
                 onEdit({
                   elements: shot.elements.map((e, j) => {
@@ -344,6 +350,10 @@ function AiEdit({ index, disabled, onSubmit }: { index: number; disabled: boolea
   );
 }
 
+const SCENE_CHOICES = ["office", "bedroom", "living-room", "kitchen", "bank", "shop", "supermarket", "street", "cafe", "restaurant", "school", "hospital", "gym", "bus-stop", "airport", "station", "market", "park", "beach", "home-office", "interview", "meeting", "factory", "warehouse", "delivery", "hotel", "phone-shop", "loan-office", "online-shopping", "night-home", "classroom", "repair-shop"];
+const STICK_CHOICES: Record<string,string[]> = {"mood": ["happy", "sad", "neutral", "surprised", "angry", "worried", "thinking", "confused", "suspicious", "scared", "tired", "bored", "excited", "proud", "embarrassed", "crying", "laughing", "relieved", "determined", "disappointed"], "pose": ["stand", "walk", "run", "sit", "kneel", "crouch", "lean", "think", "phone", "read", "type", "point_left", "point_right", "wave", "celebrate", "panic", "shrug", "hands_hips", "arms_crossed", "hand_chest", "stop", "handshake", "give", "receive", "carry", "push", "pull", "listen", "apologize", "exhausted", "pockets", "hide"], "hair": ["none", "short", "side_part", "curly", "bob", "long", "bun", "bald"], "motion": ["idle", "blink", "nod", "shake", "breathe", "walk", "run", "wave", "point", "think", "type", "talk", "laugh", "cry", "shock", "bounce", "sit_down", "stand_up", "reach", "give", "receive", "shrug", "look_phone"], "prop": ["phone", "paper", "cash", "card", "book", "bag"], "camera": ["zoom_in", "zoom_out", "pan_left", "pan_right", "closeup"]};
+const STICK_LABELS: Record<string,string> = {mood:"Biểu cảm",pose:"Tư thế",hair:"Kiểu tóc",motion:"Chuyển động",prop:"Đạo cụ",camera:"Camera"};
+
 function ElementRow({
   el,
   order,
@@ -351,6 +361,7 @@ function ElementRow({
   disabled,
   onRemove,
   onSfx,
+  onCharacter,
 }: {
   el: Element;
   order: number;
@@ -358,12 +369,13 @@ function ElementRow({
   disabled: boolean;
   onRemove: () => void;
   onSfx: (v: { sfx?: string; sfx_at?: SfxWhen }) => void;
+  onCharacter: (patch: Partial<Element>) => void;
 }) {
   const t = TYPES[el.type] ?? { label: el.type, icon: Shapes };
   const Icon = t.icon;
   const detail = (el.text as string) || (el.name as string) || (el.type === "image" ? "ảnh tải lên" : "");
   return (
-    <li className="group flex items-center gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover">
+    <li className="rounded-md border border-transparent hover:border-line"><div className="group flex items-center gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover">
       <span className="grid size-7 shrink-0 place-items-center rounded-sm bg-raised text-fg-2">
         <Icon className="size-3.5" />
       </span>
@@ -391,7 +403,24 @@ function ElementRow({
       >
         <X className="size-3.5" />
       </button>
-    </li>
+    </div>
+      {el.type==="scene" && <label className="grid gap-1 px-2 pb-2 text-xs"><span>Bối cảnh</span><select className="rounded border border-line bg-bg px-2 py-1.5 text-fg" disabled={disabled} value={String(el.name??"office")} onChange={(e)=>onCharacter({name:e.target.value})}>{SCENE_CHOICES.map(n=><option key={n} value={n}>{n.replace(/-/g," ")}</option>)}</select></label>}
+      {el.type==="stick" && <details className="px-2 pb-2 text-xs text-fg-2">
+        <summary className="cursor-pointer">Biểu cảm · Tư thế · Chuyển động</summary>
+        <div className="mt-2 grid gap-2">
+          {Object.entries(STICK_CHOICES).map(([key,options]) => <label className="grid gap-1" key={key}>
+            <span>{STICK_LABELS[key]}</span>
+            <select aria-label={STICK_LABELS[key]} disabled={disabled} className="rounded border border-line bg-bg px-2 py-1.5 text-fg"
+              value={String(el[key] ?? "")} onChange={(e) => onCharacter({style:"story",[key]:e.target.value || undefined})}>
+              <option value="">Mặc định</option>
+              {options.map((v) => <option key={v} value={v}>{v.replace(/_/g," ")}</option>)}
+            </select>
+          </label>)}
+          <label className="grid gap-1"><span>Kích thước (px)</span><input type="number" min="100" max="1050" className="rounded border border-line bg-bg px-2 py-1.5" disabled={disabled} value={Number(el.h??600)} onChange={(e)=>{const h=Number(e.target.value);if(h>=100&&h<=1050)onCharacter({h});}}/></label>
+          <label className="grid gap-1"><span>ID nhân vật</span><input className="rounded border border-line bg-bg px-2 py-1.5" disabled={disabled} value={String(el.character_id??"")} onChange={(e)=>onCharacter({character_id:e.target.value})}/></label>
+        </div>
+      </details>}
+      </li>
   );
 }
 
@@ -557,6 +586,18 @@ function ProjectPanel({ project: p, config, tts, canEdit, onSettings, onOpenSett
         )}
       </Section>
       <Section title="Khung hình">
+        <Field label="Tốc độ khung hình">
+          <Select value={String(p.settings.fps)} disabled={!canEdit} onValueChange={(v) => onSettings({fps:Number(v)})}>
+            <SelectTrigger aria-label="FPS"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="30">30 FPS</SelectItem><SelectItem value="60">60 FPS</SelectItem></SelectContent>
+          </Select>
+        </Field>
+        <Field label="Chất lượng khử răng cưa">
+          <Select value={String(p.settings.scale)} disabled={!canEdit} onValueChange={(v) => onSettings({scale:Number(v)})}>
+            <SelectTrigger aria-label="Render scale"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="1">1x · nhanh</SelectItem><SelectItem value="1.5">1.5x · cân bằng</SelectItem><SelectItem value="2">2x · mịn</SelectItem></SelectContent>
+          </Select>
+        </Field>
         <Field label="Tên series" htmlFor="hdr" hint="Hiện ở đầu mỗi khung hình">
           <Input id="hdr" value={header} disabled={!canEdit} onChange={(e) => setHeader(e.target.value)} placeholder="Chuyện của Minh • Phần 1" />
         </Field>

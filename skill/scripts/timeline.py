@@ -67,7 +67,8 @@ def build_timeline(shot, voice_info, lead=0.14, min_gap=0.22, min_draw=0.55,
 
     rng = random.Random(shot.get("seed", 11))
     fonts = Fonts(font_path or pick_font(shot.get("font")))
-    elems = [build_element(e, theme, rng) for e in shot.get("elements", [])]
+    seed=shot.get("seed",11)
+    elems = [build_element(e,theme,random.Random(seed*1000+i) if e.get("motion") or e.get("keyframes") else rng) for i,e in enumerate(shot.get("elements", []))]
 
     net, pos2word = index_net_text(words)
     speech_end = (words[-1]["t"] + words[-1]["d"]) if words else total

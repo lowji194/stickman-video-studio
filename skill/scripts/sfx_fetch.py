@@ -20,9 +20,9 @@ import tempfile
 import urllib.parse
 import urllib.request
 
-import imageio_ffmpeg
+from ffmpeg_util import ffmpeg_exe
 
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+FFMPEG = ffmpeg_exe()
 BASE = "https://www.myinstants.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
 TARGET_RMS_DB = -18.0       # mọi tiếng về cùng độ to (đo RMS phần có tiếng)

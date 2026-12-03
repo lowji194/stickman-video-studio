@@ -141,8 +141,8 @@ def load(path):
     """Giải mã thành mảng float32 mono SR Hz (cache theo đường dẫn + thời điểm sửa)."""
     key = (path, os.path.getmtime(path))
     if key not in _cache:
-        import imageio_ffmpeg
-        r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", path, "-vn",
+        from ffmpeg_util import ffmpeg_exe
+        r = subprocess.run([ffmpeg_exe(), "-v", "error", "-i", path, "-vn",
                             "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if r.returncode != 0:

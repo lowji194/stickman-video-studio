@@ -97,7 +97,7 @@ export default function Canvas({
 
   return (
     <section className="canvas-grid relative flex min-h-0 min-w-0 flex-col items-center justify-center gap-3 p-4 sm:gap-4 sm:p-6" aria-label="Khung hình">
-      <StageFrame ratio={frameOf(p) === "4x5" ? 4 / 5 : 9 / 16} className="bg-paper">
+      <StageFrame ratio={frameOf(p) === "16x9" ? 16 / 9 : frameOf(p) === "4x5" ? 4 / 5 : 9 / 16} className="bg-paper">
         {content}
       </StageFrame>
       <div className="flex h-8 shrink-0 items-center gap-3">

@@ -1,5 +1,7 @@
 # Stickman Video Studio
 
+**Fork nâng cấp Stickman Storytelling V2:** [Tính năng, kiểm thử và hướng dẫn](STICKMAN-V2.md) · [Video mẫu mới](examples/storytelling-demo.mp4) · [Ảnh phác](examples/storytelling-demo.png).
+
 > Turn a short idea into a vertical hand-drawn stick-figure explainer video (Vietnamese narration).
 > Claude writes the script and designs each shot, you review it in a web studio, and the app draws every
 > stroke with a pencil in sync with the voice-over, adds karaoke captions and renders an MP4.

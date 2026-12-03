@@ -1,0 +1,77 @@
+{
+  "theme": "vi",
+  "frame": "9x16",
+  "size": [
+    1080,
+    1920
+  ],
+  "seed": 17,
+  "fps": 30,
+  "header": "Cạm bẫy cuộc sống",
+  "voice_text": "Minh nhận được một tin nhắn lạ. Anh dừng lại kiểm tra trước khi chuyển tiền.",
+  "keywords": [
+    "tin nhắn lạ",
+    "kiểm tra"
+  ],
+  "captions": [
+    "Minh nhận được",
+    "một tin nhắn lạ.",
+    "Anh dừng lại kiểm tra",
+    "trước khi chuyển tiền."
+  ],
+  "elements": [
+    {
+      "type": "stick",
+      "style": "story",
+      "character_id": "minh",
+      "x": 400,
+      "y": 300,
+      "h": 820,
+      "hair": "side_part",
+      "shirt": true,
+      "shirt_color": [
+        214,
+        228,
+        248
+      ],
+      "mood": "worried",
+      "pose": "phone",
+      "prop": "phone",
+      "motion": "look_phone",
+      "keyframes": [
+        {
+          "at": 0.5,
+          "mood": "thinking",
+          "pose": "think",
+          "motion": "nod"
+        },
+        {
+          "at": 1.6,
+          "mood": "determined",
+          "pose": "stop",
+          "motion": "point"
+        }
+      ],
+      "cue": "Minh",
+      "dur_scale": 0.55
+    },
+    {
+      "type": "svg",
+      "name": "warning-email",
+      "x": 750,
+      "y": 400,
+      "w": 210,
+      "cue": "tin nhắn lạ",
+      "dur_scale": 0.48
+    },
+    {
+      "type": "svg",
+      "name": "secure-lock",
+      "x": 755,
+      "y": 840,
+      "w": 180,
+      "cue": "kiểm tra",
+      "dur_scale": 0.48
+    }
+  ]
+}

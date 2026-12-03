@@ -12,6 +12,8 @@
 产出 mp4 不含字幕 —— 字幕由流水线末端统一烧录，避免重复。
 """
 import argparse
+import math
+from functools import lru_cache
 import json
 import os
 import random
@@ -21,22 +23,45 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image, ImageDraw  # noqa: E402
-import imageio_ffmpeg  # noqa: E402
+from ffmpeg_util import ffmpeg_exe  # noqa: E402
 
 from sketch import THEMES, Fonts, build_element, draw_element, draw_pencil, pick_font  # noqa: E402
 from overlay import build_captions, draw_captions, draw_header, draw_watermark  # noqa: E402
 import safe_area  # noqa: E402
 from timeline import progress_at  # noqa: E402
 
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+FFMPEG = ffmpeg_exe()
 
 
 def build_shot(shot, font=None):
     theme = THEMES[shot.get("theme", "ink")]
     rng = random.Random(shot.get("seed", 11))
     fonts = Fonts(font or pick_font(shot.get("font")))
-    elems = [build_element(e, theme, rng) for e in shot.get("elements", [])]
+    seed=shot.get("seed",11)
+    elems = [build_element(e, theme, random.Random(seed*1000+i) if e.get("motion") or e.get("keyframes") else rng)
+             for i,e in enumerate(shot.get("elements", []))]
     return theme, fonts, elems
+
+
+@lru_cache(maxsize=192)
+def _motion_element(spec_json, theme_id, seed, tick):
+    from stickman_style import motion_spec
+    spec=motion_spec(json.loads(spec_json), tick/15)
+    return build_element(spec,THEMES[theme_id],random.Random(seed))
+
+
+def _camera(img, camera, fraction, bg):
+    if camera not in ("zoom_in","zoom_out","pan_left","pan_right","closeup"): return img
+    f=max(0,min(1,fraction)); f=f*f*(3-2*f)
+    w,h=img.size
+    z=1+(.10 if camera=="closeup" else .055)*(1-f if camera=="zoom_out" else f)
+    if camera in ("pan_left","pan_right"): z=1.045
+    nw,nh=round(w*z),round(h*z)
+    large=img.resize((nw,nh),Image.Resampling.BICUBIC)
+    x=(nw-w)/2
+    if camera in ("pan_left","pan_right"): x=(nw-w)*(f if camera=="pan_right" else 1-f)
+    y=(nh-h)/2
+    return large.crop((round(x),round(y),round(x)+w,round(y)+h))
 
 
 PENCIL_HOLD = 0.45      # giây: bút nằm chờ ở chỗ vừa vẽ trước khi nhấc khỏi khung
@@ -57,14 +82,20 @@ def compose_frame(shot, timeline, theme, fonts, elems, captions, t, scale,
     img = Image.new("RGB", (int(W * scale), int(H * scale)), theme["bg"])
     # vùng an toàn: hình vẽ lên một lớp thu nhỏ k lần (nét, chữ thu theo) rồi đặt vào giữa vùng không bị che
     k = lay["k"]
-    layer = img if k == 1.0 else Image.new("RGB", (int(W * scale * k), int(H * scale * k)), theme["bg"])
+    layer = img if k == 1.0 else Image.new("RGB", (int(1080 * scale * k), int(1920 * scale * k)), theme["bg"])
     draw = ImageDraw.Draw(layer)
     prog = progress_at(timeline, t)
     tip = None
+    items={it["i"]:it for it in timeline.get("items",[])}
     for i, el in enumerate(elems):
         pr = prog.get(i, 0.0)
         if pr <= 0.0:
             continue
+        if pr >= 1 and el.kind=="stick" and (el.spec.get("motion") or el.spec.get("keyframes")) and t < 100:
+            it=items.get(i,{})
+            elapsed=max(0,t-it.get("start",0)-it.get("dur",0))
+            if elapsed>=1/15:
+                el=_motion_element(json.dumps(el.spec,sort_keys=True),shot.get("theme","ink"),seed*1000+i,int(elapsed*15))
         p = draw_element(draw, el, pr, fonts, scale * k, theme, random.Random(seed * 1000 + i))
         if p is not None:
             tip = p
@@ -80,12 +111,15 @@ def compose_frame(shot, timeline, theme, fonts, elems, captions, t, scale,
         draw_pencil(draw, tip, scale * k)
     if layer is not img:
         img.paste(layer, (int(round(lay["ox"] * scale)), int(round(lay["oy"] * scale))))
+    camera=next((e.get("camera") for e in shot.get("elements",[]) if e.get("camera")),None)
+    if camera and t<100:
+        img=_camera(img,camera,t/max(.1,timeline.get("total",1)),theme["bg"])
     if end is not None and t > end - FADE_OUT:
         a = min(1.0, (t - (end - FADE_OUT)) / FADE_OUT)
         img = Image.blend(img, Image.new("RGB", img.size, theme["bg"]), a * a)
     draw = ImageDraw.Draw(img)
-    draw_header(draw, shot.get("header"), scale, theme, y=lay["header_y"])
-    draw_captions(draw, captions, t, scale, theme, y=lay["cap_y"], max_w=lay["cap_w"])
+    draw_header(draw, shot.get("header"), scale, theme, y=lay["header_y"], center_x=W/2)
+    draw_captions(draw, captions, t, scale, theme, y=lay["cap_y"], max_w=lay["cap_w"], center_x=W/2)
     # logo góc vẽ sau cùng nhưng nằm DƯỚI nội dung: chỗ có hình / chữ trong ô logo thì khoét logo (overlay.knockout)
     draw_watermark(img, shot.get("watermark"), scale, theme["bg"], size=safe_area.WATERMARK_H,
                    margin=lay["wm_right"], y=lay["wm_y"])
@@ -116,7 +150,7 @@ def render(shot, timeline, out_mp4, voice_audio=None, scale=2.0, fps=30,
     if voice_audio:
         cmd += ["-i", voice_audio]
     cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p",
-            "-crf", str(crf), "-preset", preset]
+            "-crf", str(crf), "-preset", preset, "-threads", str(max(1,int(os.environ.get("VIDEO_FFMPEG_THREADS","2"))))]
     if voice_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-af", "apad"]
     cmd += ["-t", "%.3f" % total, "-movflags", "+faststart", out_mp4]

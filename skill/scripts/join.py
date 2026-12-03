@@ -27,9 +27,9 @@ import re
 import subprocess
 import sys
 
-import imageio_ffmpeg
+from ffmpeg_util import ffmpeg_exe
 
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+FFMPEG = ffmpeg_exe()
 
 # 与 sketch.py 的主题色保持一致
 INK = "&H00342020"        # 墨黑 (32,32,34) -> BGR

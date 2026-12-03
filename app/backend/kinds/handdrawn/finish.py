@@ -114,7 +114,8 @@ def available():
     if major < NODE_MIN_MAJOR:
         return False, "Node.js đang là v%d, cần v%d trở lên." % (major, NODE_MIN_MAJOR)
     try:
-        import imageio_ffmpeg  # noqa: F401
+        from ffmpeg_util import ffmpeg_exe
+        ffmpeg_exe()
     except ImportError:
         return False, "Thiếu imageio-ffmpeg (pip install imageio-ffmpeg)."
     return _deps_ok()
@@ -213,8 +214,8 @@ def finish(project_dir, clips, title, header, options, out_path, on_progress=Non
     if not clips:
         raise FinishError("Chưa có cảnh nào đã render để hoàn thiện.")
     try:
-        import imageio_ffmpeg
-        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+        from ffmpeg_util import ffmpeg_exe
+        ffmpeg = ffmpeg_exe()
     except Exception as exc:                                       # noqa: BLE001
         raise FinishError("Không tìm thấy ffmpeg (imageio-ffmpeg): %s" % exc)
 

@@ -155,10 +155,21 @@ def _import_job(pid, srt_text, audio_path):
         store.update(pid, lambda q: q.update(status="error", stage=None, error=str(exc)))
 
 
+import threading
+_RENDER_GATE = threading.BoundedSemaphore(max(1,int(os.environ.get("VIDEO_RENDER_CONCURRENT","1"))))
+
 def _render_job(pid, cancel):
     """Bọc _render_job_inner: lỗi bất ngờ không được để dự án kẹt ở trạng thái đang dựng."""
     try:
-        _render_job_inner(pid, cancel)
+        while not _RENDER_GATE.acquire(timeout=.5):
+            if cancel.is_set():
+                store.cancels.pop(pid,None)
+                store.update(pid,lambda q:q.update(status="storyboard",stage=None,render={"state":"cancelled"}))
+                return
+        try:
+            _render_job_inner(pid, cancel)
+        finally:
+            _RENDER_GATE.release()
     except Exception as exc:                                         # noqa: BLE001
         traceback.print_exc()
         store.cancels.pop(pid, None)
@@ -215,7 +226,7 @@ def _render_job_inner(pid, cancel):
         store.update(pid, lambda q: q.update(render=dict(q.get("render") or {}, shots=snap, progress=frac,
                                                          eta=eta, elapsed=el, **extra)))
 
-    workers = max(1, min(n, (os.cpu_count() or 2) // 2))
+    workers = max(1, min(n, (os.cpu_count() or 2) // 2, int(os.environ.get("VIDEO_RENDER_WORKERS", "3"))))
     last = [0.0]
 
     def on_event(e):
@@ -350,7 +361,7 @@ def _new_project(prompt, title, tts_choice, header, duration=60, **extra):
          "status": "drafting", "job": "write", "busy_since": time.time(), "stage": "Đang chuẩn bị…", "error": None,
          "storyboard": None, "render": None,
          "settings": {"duration": duration, "tts": tts_choice.model_dump(), "header": header.strip(),
-                      "fps": 60, "scale": 2.0}}
+                      "fps": 30, "scale": 1.5}}
     p.update(extra)
     store.save(p)
     return p
@@ -442,6 +453,8 @@ class FinishSettings(BaseModel):
 
 
 class ProjectSettings(BaseModel):
+    fps: int | None = None
+    scale: float | None = None
     tts: TtsChoice | None = None
     header: str | None = None
     finish: FinishSettings | None = None
@@ -472,7 +485,14 @@ def put_settings(pid: str, body: ProjectSettings):
     p = store.load(pid)
     store.ensure_idle(p)
 
+    if body.fps is not None and body.fps not in (30,60):
+        raise HTTPException(400,"FPS must be 30 or 60")
+    if body.scale is not None and body.scale not in (1.0,1.5,2.0):
+        raise HTTPException(400,"Scale must be 1, 1.5 or 2")
+
     def apply(q):
+        if body.fps is not None: q["settings"]["fps"]=body.fps
+        if body.scale is not None: q["settings"]["scale"]=body.scale
         if body.tts is not None:
             q["settings"]["tts"] = body.tts.model_dump()
         if body.header is not None:

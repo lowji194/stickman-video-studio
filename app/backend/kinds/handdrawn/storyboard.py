@@ -25,6 +25,7 @@ from sketch import THEMES, build_element  # noqa: E402
 import timeline as tl_mod  # noqa: E402
 import brands  # noqa: E402
 import sfx as sfx_lib  # noqa: E402
+from stickman_style import MOODS, POSES, HAIR, MOTIONS, SCENES
 
 REPAIR_ROUNDS = 2
 SVG_DIR = os.path.join(os.path.dirname(SKILL_SCRIPTS), "assets", "svg")
@@ -35,7 +36,8 @@ def _system_prompt():
     names = sorted(f[:-4] for f in os.listdir(SVG_DIR) if f.endswith(".svg")) if os.path.isdir(SVG_DIR) else []
     with open(os.path.join(os.path.dirname(__file__), "prompts", "storyboard.md"), encoding="utf-8") as f:
         text = f.read().replace("{SVG_NAMES}", ", ".join(names)).replace("{SFX_LIST}", sfx_lib.prompt_list())
-    return text + "\n\n" + visual.rules()
+    catalog = "\nAllowed moods: " + ", ".join(MOODS) + "\nAllowed poses: " + ", ".join(POSES) + "\nAllowed motions: " + ", ".join(MOTIONS) + "\nScene presets: " + ", ".join(SCENES) + "\nHair: " + ", ".join(HAIR)
+    return text + "\n\n" + visual.rules() + catalog
 
 
 SYSTEM_PROMPT = _system_prompt()
@@ -57,7 +59,7 @@ def story_guide():
 
 ELEMENT_TYPES = ["text", "title", "box", "arrow", "line", "stick", "checklist", "clock",
                  "house", "bubble", "chart", "stairs", "doc", "plane", "motorbike", "heart",
-                 "money", "calendar", "pin", "spiral", "svg", "icon", "logo", "screen"]
+                 "money", "calendar", "pin", "spiral", "svg", "icon", "logo", "screen", "scene"]
 
 # params là chuỗi JSON: các loại phần tử có tham số khác nhau, gói chung một chuỗi giúp
 # schema gọn (structured outputs giới hạn số trường tuỳ chọn / kiểu hợp)
@@ -156,6 +158,24 @@ def to_spec(el):
         elif k == "fill" and isinstance(v, str):
             v = FILLS.get(v, FILLS["yellow"])
         spec[k] = v
+    if spec["type"]=="stick":
+        spec.setdefault("style","story")
+        for key,values in (("mood",MOODS),("pose",POSES),("hair",HAIR),("motion",MOTIONS)):
+            if key in spec and spec[key] not in values:
+                raise ValueError("Invalid %s: %s" % (key,spec[key]))
+        frames=spec.get("keyframes",[])
+        if not isinstance(frames,list) or len(frames)>8:
+            raise ValueError("keyframes must be a list of at most 8 events")
+        for frame in frames:
+            if not isinstance(frame,dict) or not isinstance(frame.get("at"),(int,float)) or not 0<=frame["at"]<=30:
+                raise ValueError("Invalid keyframe time")
+            for key,values in (("mood",MOODS),("pose",POSES),("motion",MOTIONS)):
+                if key in frame and frame[key] not in values:
+                    raise ValueError("Invalid keyframe %s" % key)
+        if spec.get("h") is not None and not 100<=float(spec["h"])<=1050:
+            raise ValueError("Stickman height must be 100–1050")
+    if spec.get("camera") not in (None,"zoom_in","zoom_out","pan_left","pan_right","closeup"):
+        raise ValueError("Invalid camera")
     if el.get("cue"):
         spec["cue"] = el["cue"]
     return spec
@@ -190,6 +210,7 @@ def check(board):
         net = _norm(voice)
         secs = max(1.0, len(voice.split()) / SYLLABLES_PER_SEC)
         specs, pos = [], 0
+        people=[]
         for ei, el in enumerate(shot.get("elements", []), 1):
             where = "Cảnh %d, phần tử %d (%s)" % (si, ei, el.get("type"))
             try:
@@ -202,6 +223,13 @@ def check(board):
             if bb and (bb[0] < SAFE[0] or bb[1] < SAFE[1] or bb[2] > SAFE[2] or bb[3] > SAFE[3]):
                 errors.append("%s: tràn khỏi vùng vẽ (khung bao x %d–%d, y %d–%d; cho phép x %d–%d, y %d–%d)."
                               % (where, bb[0], bb[2], bb[1], bb[3], SAFE[0], SAFE[2], SAFE[1], SAFE[3]))
+            if bb and spec.get("type")=="stick":
+                for other in people:
+                    overlap=max(0,min(bb[2],other[2])-max(bb[0],other[0]))*max(0,min(bb[3],other[3])-max(bb[1],other[1]))
+                    smaller=max(1,min((bb[2]-bb[0])*(bb[3]-bb[1]),(other[2]-other[0])*(other[3]-other[1])))
+                    if overlap/smaller>.45:
+                        errors.append("%s: two characters overlap too much; separate their positions." % where)
+                people.append(bb)
             # "items" / "lines" là danh sách chữ ở một số loại, nhưng là số dòng ở loại khác (doc: lines = 4)
             words = [spec.get("text")] + [w for k in ("items", "lines") if isinstance(spec.get(k), list)
                                           for w in spec[k]]
@@ -257,12 +285,25 @@ def _params(el):
 def character_errors(board):
     """Nhân vật có tên trên hình phải được lời đọc giới thiệu (ở cảnh đó hoặc trước đó)."""
     errors, said = [], ""
+    identity={}
+    shots=board.get("shots") or []
+    if len(shots)>=3:
+        count=sum(any(e.get("type")=="stick" for e in shot.get("elements",[])) for shot in shots)
+        if count < math.ceil(len(shots)*.85):
+            errors.append("Storytelling: show a stick figure in at least 85%% of shots; currently %d/%d. Do not replace characters with text-only shots." % (count,len(shots)))
     for si, shot in enumerate(board.get("shots") or [], 1):
         said += " " + _norm(shot.get("voice_text") or "")
         for el in shot.get("elements") or []:
             if el.get("type") != "stick":
                 continue
-            label = str(_params(el).get("text") or "").strip()
+            p=_params(el)
+            cid=p.get("character_id")
+            if cid:
+                style=tuple(json.dumps(p.get(k),sort_keys=True) for k in ("hair","glasses","shirt","shirt_color","tie"))
+                if cid in identity and identity[cid]!=style:
+                    errors.append("Cảnh %d: character_id %s changes appearance; keep hair, glasses, clothing and colors consistent." % (si,cid))
+                identity.setdefault(cid,style)
+            label = str(p.get("text") or "").strip()
             if len(_norm(label)) >= 2 and _norm(label) not in said:
                 errors.append("Cảnh %d: nhân vật “%s” hiện trên hình nhưng lời đọc chưa hề nhắc tới. Giới thiệu "
                               "nhân vật trong lời đọc ngay lần đầu xuất hiện (vd. “%s, sinh viên năm hai, …”), "
@@ -542,6 +583,7 @@ def generate_from_lines(lines, provider, api_key=None, on_stage=lambda msg: None
         board = call_claude(messages, provider, api_key)
     text_errors = _fixed_text_errors(board, lines)
     shots, errors = check(_force_lines(board, lines))
+    errors += character_errors(board)
     if text_errors:
         errors = ["Claude đã đổi lời đọc; app tự khôi phục lời gốc (cue không khớp sẽ bị bỏ)."] + errors
     return {"title": title or board.get("title") or (topic or lines[0])[:60], "shots": _patch(shots),

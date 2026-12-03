@@ -129,7 +129,7 @@ def build_captions(voice_info, keywords=(), lines=None):
     return [{"start": c[0]["t"], "words": c} for c in chunks]
 
 
-def draw_captions(draw, captions, t, scale, theme, y=1470, size=66, lead=0.04, max_w=960):
+def draw_captions(draw, captions, t, scale, theme, y=1470, size=66, lead=0.04, max_w=960, center_x=540):
     if not captions:
         return
     active = None
@@ -148,7 +148,7 @@ def draw_captions(draw, captions, t, scale, theme, y=1470, size=66, lead=0.04, m
         space *= k
         widths = [w * k for w in widths]
         total = max_w * scale
-    x = 540 * scale - total / 2.0
+    x = center_x * scale - total / 2.0
     ink, accent = theme["ink"], theme["accent"]
     for w, wd in zip(active["words"], widths):
         if w["t"] <= t + lead:
@@ -223,12 +223,12 @@ def draw_watermark(img, path, scale, bg, size=60, margin=48, y=304):
     img.paste(lg, (x, yy), lg)
 
 
-def draw_header(draw, text, scale, theme, y=78, size=30):
+def draw_header(draw, text, scale, theme, y=78, size=30, center_x=540):
     if not text:
         return
     font = _font(HEADER_FONT, size * scale)
     w = font.getlength(text)
-    x = 540 * scale - w / 2.0
+    x = center_x * scale - w / 2.0
     draw.text((x, y * scale), text, font=font, fill=theme["muted"])
     uy = (y + size * 1.45) * scale
     draw.line([(x - 6 * scale, uy), (x + w + 6 * scale, uy)], fill=(200, 196, 188),

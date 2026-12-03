@@ -27,6 +27,8 @@ export type RenderState = {
 export type TtsChoice = { provider: string; voice: string; speed: number };
 
 export type SettingsPatch = {
+  fps?: number;
+  scale?: number;
   tts?: TtsChoice;
   header?: string;
   finish?: FinishSettings;
@@ -36,8 +38,9 @@ export type SettingsPatch = {
 };
 
 /** Khung xuất video (skill/scripts/safe_area.py). Kịch bản luôn đặt hình theo khung gốc 1080×1920. */
-export type Frame = "4x5" | "9x16" | "9x16_full";
+export type Frame = "4x5" | "9x16" | "9x16_full" | "16x9";
 export const FRAMES: { id: Frame; label: string; size: string; hint: string }[] = [
+  { id: "16x9", label: "16:9, YouTube", size: "1920 × 1080", hint: "Khung ngang cho video dài" },
   { id: "9x16", label: "9:16, chuẩn TikTok", size: "1080 × 1920", hint: "Toàn màn hình, tránh thanh trên, cột nút và phần mô tả" },
   { id: "4x5", label: "4:5", size: "1080 × 1350", hint: "Cho bảng tin Facebook, Instagram" },
   { id: "9x16_full", label: "9:16, toàn khung", size: "1080 × 1920", hint: "Dùng hết khung, giao diện nền tảng có thể che mép" },

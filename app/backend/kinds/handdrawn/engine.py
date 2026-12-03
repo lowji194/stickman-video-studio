@@ -153,9 +153,9 @@ def cover(spec, title, out_path, scale=2.0):
 
 def embed_cover(mp4, jpg):
     """Gắn ảnh bìa vào mp4 (attached picture): trình xem file và một số app hiện ảnh này làm hình đại diện."""
-    import imageio_ffmpeg
+    from ffmpeg_util import ffmpeg_exe
     tmp = os.path.splitext(mp4)[0] + ".cover.mp4"
-    r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-i", mp4, "-i", jpg,
+    r = subprocess.run([ffmpeg_exe(), "-y", "-v", "error", "-i", mp4, "-i", jpg,
                         "-map", "0", "-map", "1", "-c", "copy", "-disposition:v:1", "attached_pic",
                         "-movflags", "+faststart", tmp], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     if r.returncode != 0:
@@ -251,7 +251,7 @@ def render_shot_worker(job, queue, cancel):
                 raise Cancelled()
             if fi % 15 == 0 or fi == n - 1:
                 queue.put({"shot": i, "kind": "frames", "frame": fi + 1, "total": n})
-            if (fi % PREVIEW_EVERY == 0 or fi == n - 1) and _save_preview(img.resize((270, 480)),
+            if (fi % PREVIEW_EVERY == 0 or fi == n - 1) and _save_preview(img.resize((270, max(1, round(270 * img.height / img.width)))),
                                                                           job["preview_jpg"]):
                 queue.put({"shot": i, "kind": "preview", "frame": fi + 1})
 

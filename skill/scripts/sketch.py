@@ -27,6 +27,7 @@ Xem references/thu-vien-hinh.md.
 import math
 import os
 import random
+from stickman_style import ARM_POSES, POSES
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
@@ -478,6 +479,7 @@ _ARM_PRESETS = {                      # arms -> (tay trái, tay phải)
     "shrug": ("shrug", "shrug"), "hold": ("down", "forward"),
     "wave": ("down", "wave"), "point": ("down", "point"),
 }
+_ARM_POSES.update(ARM_POSES)
 PAPER_FILL = (255, 255, 255)
 PHONE_FILL = (64, 66, 74)
 SCREEN_FILL = (214, 228, 248)
@@ -509,48 +511,113 @@ def _build_stick(spec, x, y, rng, theme, width, amp, fc, font_override):
     x = tâm ngang, y = đỉnh đầu, h = chiều cao. mood, arms, prop, tie, text như cũ; thêm point_to
     ("left"/"right", hướng chỉ tay khi arms = point), tie_color, fill (tô mặt)."""
     H = float(spec.get("h", 300))
-    r = H * 0.15
+    r = H * (0.17 if spec.get("style") == "story" else 0.15)
     cx, cy = x, y + r
+    cx += float(spec.get("_head_dx", 0))
+    cy += float(spec.get("_head_dy", 0))
     w = width
     strokes = [Stroke(near_circle(cx, cy, r, rng, amp=amp * 0.6, start=-100, sweep=364), width=w, color=fc)]
+    if spec.get("style")=="story":
+        strokes[0].fill=(255,253,247)
 
     # --- mặt
     mood = spec.get("mood", "happy")
+    mood_group = {"worried":"sad","thinking":"neutral","confused":"surprised","suspicious":"angry",
+                  "scared":"surprised","tired":"sad","bored":"neutral","excited":"happy",
+                  "proud":"happy","embarrassed":"sad","crying":"sad","laughing":"happy",
+                  "relieved":"happy","determined":"angry","disappointed":"sad"}.get(mood,mood)
     er = max(w * 1.5, H * 0.026)
     ey = cy - r * 0.04
     for s_ in (-1, 1):
-        strokes.append(_dot((cx + s_ * r * 0.36, ey), er, fc))
+        ex = cx + s_ * r * 0.36
+        if spec.get("_blink") or mood in ("tired","bored","relieved"):
+            strokes.append(Stroke([(ex-r*.12,ey),(ex+r*.12,ey)],width=w*.85,color=fc,dur=.07))
+        else:
+            strokes.append(_dot((ex, ey), er*(1.25 if mood in ("scared","excited") else 1), fc))
     bw = w * 0.85
     for s_ in (-1, 1):
         ox = cx + s_ * r * 0.36
-        if mood == "angry":          # đầu trong cụp xuống
+        if mood_group == "angry":          # đầu trong cụp xuống
             brow = [(ox + s_ * r * 0.22, ey - r * 0.40), (ox - s_ * r * 0.16, ey - r * 0.22)]
-        elif mood == "sad":          # đầu trong nhướn lên
+        elif mood_group == "sad":          # đầu trong nhướn lên
             brow = [(ox + s_ * r * 0.22, ey - r * 0.24), (ox - s_ * r * 0.16, ey - r * 0.38)]
-        elif mood == "surprised":    # cung cao
+        elif mood_group == "surprised":    # cung cao
             brow = _arc_points(ox, ey - r * 0.22, r * 0.18, 200, 340, n=8)
         else:
             brow = None
         if brow:
             pts = brow if len(brow) > 2 else hand_line(brow[0], brow[1], rng, amp=0.25, step=5)
             strokes.append(Stroke(pts, width=bw, color=fc, dur=0.07))
-    if mood == "sad":
+    if mood_group == "sad":
         mouth = _arc_points(cx, cy + r * 0.80, r * 0.36, 220, 320, n=10)
-    elif mood == "angry":
+    elif mood_group == "angry":
         mouth = _arc_points(cx, cy + r * 0.86, r * 0.42, 235, 305, n=10)
-    elif mood == "surprised":
+    elif mood_group == "surprised":
         mouth = ellipse_path(cx, cy + r * 0.46, r * 0.15, r * 0.2, -90, 270, n=18)
-    elif mood == "neutral":
+    elif mood_group == "neutral":
         mouth = hand_line((cx - r * 0.24, cy + r * 0.46), (cx + r * 0.24, cy + r * 0.46), rng, amp=0.3, step=6)
     else:
         mouth = _arc_points(cx, cy + r * 0.12, r * 0.42, 28, 152, n=12)
+    if mood in ("thinking","suspicious","confused","bored"):
+        mouth = [(cx-r*.23,cy+r*.46),(cx+r*.20,cy+r*(.39 if mood!="bored" else .46))]
+    elif mood in ("laughing","excited") or spec.get("_mouth_open"):
+        mouth = ellipse_path(cx,cy+r*.43,r*.25,r*.16,-90,270,n=18)
+    elif mood == "determined":
+        mouth=[(cx-r*.23,cy+r*.49),(cx+r*.23,cy+r*.43)]
+    elif mood == "disappointed":
+        mouth=[(cx-r*.24,cy+r*.53),(cx-r*.06,cy+r*.38),(cx+r*.24,cy+r*.45)]
+    elif mood == "embarrassed":
+        mouth=[(cx-r*.11,cy+r*.47),(cx+r*.11,cy+r*.47)]
+    elif mood == "proud":
+        mouth = [(cx-r*.22,cy+r*.45),(cx,cy+r*.51),(cx+r*.26,cy+r*.31)]
     strokes.append(Stroke(mouth, width=w * 0.9, color=fc))
+    if mood in ("crying","worried","scared","embarrassed"):
+        for side in ((-1,1) if mood=="crying" else (1,)):
+            tx=cx+side*r*.43; ty=ey+r*.17
+            strokes.append(Stroke([(tx,ty),(tx-r*.08,ty+r*.24),(tx,ty+r*.34),(tx+r*.08,ty+r*.24),(tx,ty)],width=w*.55,color=(85,150,190),fill=(178,218,237),dur=.10))
+    if mood in ("embarrassed","excited","relieved"):
+        for side in (-1,1):
+            bx=cx+side*r*.62
+            strokes.append(Stroke([(bx-r*.08,ey+r*.20),(bx+r*.08,ey+r*.22)],width=w*.75,color=(219,126,112),dur=.06))
+    if mood in ("confused","thinking","suspicious","proud","determined"):
+        ox=cx+r*.36
+        strokes.append(Stroke([(ox-r*.18,ey-r*.30),(ox+r*.20,ey-r*(.45 if mood in ("thinking","proud") else .19))],width=w*.65,color=fc,dur=.06))
+    hair=spec.get("hair","none")
+    if hair not in ("none","bald"):
+        coords={
+          "short":[(-.82,-.50),(-.65,-.88),(-.35,-.98),(0,-.98),(.40,-.92),(.80,-.52)],
+          "side_part":[(-.88,-.45),(-.72,-.87),(-.35,-1.02),(.16,-.98),(.68,-.75),(.85,-.40),(.35,-.72),(-.1,-.58),(-.38,-.77),(-.88,-.45)],
+          "curly":[(-.84,-.42),(-.91,-.72),(-.65,-.92),(-.39,-.75),(-.13,-1.02),(.14,-.78),(.40,-.99),(.68,-.72),(.85,-.42)],
+          "bob":[(-.94,.25),(-1,-.35),(-.75,-.83),(0,-1),(.75,-.83),(1,-.35),(.94,.25)],
+          "long":[(-1,1.05),(-1,-.45),(-.65,-.88),(0,-1),(.65,-.88),(1,-.45),(1,1.05)],
+          "bun":[(-.82,-.42),(-.60,-.9),(-.18,-.97),(0,-1.17),(.18,-.97),(.60,-.9),(.82,-.42)],
+        }.get(hair,[])
+        if coords:
+            hp=[(cx+dx*r,cy+dy*r) for dx,dy in coords]
+            strokes.append(Stroke(hp,width=w*1.6,color=fc,fill=fc if hair=="side_part" else None,dur=.20))
+    if spec.get("glasses"):
+        for side in (-1,1):
+            ex=cx+side*r*.36
+            strokes.append(Stroke(ellipse_path(ex,ey,r*.26,r*.20,0,360,n=16),width=w*.65,color=fc,dur=.11))
+        strokes.append(Stroke([(cx-r*.10,ey),(cx+r*.10,ey)],width=w*.6,color=fc,dur=.05))
+
 
     # --- thân
     neck_y = y + 2 * r
+    torso_x = x
+    cx = torso_x
     sh = neck_y + H * 0.05
-    hip = (cx, y + H * 0.62)
+    pose = POSES.get(spec.get("pose"))
+    stance = pose[2] if pose else "stand"
+    sit = float(spec.get("_sit", 1 if stance=="sit" else .55 if stance in ("crouch","kneel") else 0))
+    hip = (cx + (H*.05 if stance=="lean" else 0), y + H * (.62 + .08*sit))
     strokes.append(Stroke(hand_line((cx, neck_y), hip, rng, amp=amp * 0.5, step=14), width=w, color=fc))
+    if spec.get("shirt"):
+        shoulder=H*.10; hem=H*.07
+        poly=[(cx-shoulder,sh),(cx+shoulder,sh),(hip[0]+hem,hip[1]-H*.04),(hip[0]-hem,hip[1]-H*.04),(cx-shoulder,sh)]
+        col=spec.get("shirt_color") or (214,228,248)
+        if not isinstance(col,(list,tuple)): col=(214,228,248)
+        strokes.append(Stroke(poly,width=w*.75,color=fc,fill=tuple(col),dur=.18))
     if spec.get("tie"):
         tc = tuple(spec["tie_color"]) if spec.get("tie_color") else theme.get("accent", fc)
         n0 = neck_y + H * 0.004
@@ -563,15 +630,18 @@ def _build_stick(spec, x, y, rng, theme, width, amp, fc, font_override):
                                   fill=tc, dur=0.12))
 
     # --- tay
-    left, right = _ARM_PRESETS.get(spec.get("arms", "down"), ("down", "down"))
-    if spec.get("arms") == "point" and spec.get("point_to") == "left":
+    left, right = pose[:2] if pose else _ARM_PRESETS.get(spec.get("arms", "down"), ("down", "down"))
+    if not pose and spec.get("arms") == "point" and spec.get("point_to") == "left":
         left, right = "point", "down"
     hands = []
     for side, pose in ((-1, left), (1, right)):
         (ex, ey_), (hx, hy) = _ARM_POSES.get(pose, _ARM_POSES["down"])
         mx = 1.0 if side < 0 else -1.0          # bảng viết cho tay trái; tay phải lật dấu x
         elbow = (cx + mx * ex * H, sh + ey_ * H)
-        hand = (cx + mx * hx * H, sh + hy * H)
+        swing=float(spec.get("_arm_swing",0)) * side
+        gesture=float(spec.get("_gesture",0)) if side==1 or spec.get("motion") in ("type","shrug") else 0
+        hand = (cx + mx * hx * H + swing*H*.055, sh + hy*H + gesture*H*.045)
+        elbow = (elbow[0]+swing*H*.025,elbow[1]+gesture*H*.025)
         hands.append(hand)
         pts = hand_polyline(_curve_through((cx, sh), elbow, hand, n=14), rng, amp=amp * 0.3)
         strokes.append(Stroke(pts, width=w, color=fc))
@@ -585,10 +655,17 @@ def _build_stick(spec, x, y, rng, theme, width, amp, fc, font_override):
 
     # --- chân
     for s_ in (-1, 1):
-        foot = (cx + s_ * H * 0.11, y + H)
-        knee = ((hip[0] + foot[0]) / 2.0 + s_ * H * 0.008, (hip[1] + foot[1]) / 2.0)
+        spread = .17 if stance in ("stride","wide") else .11
+        stride=float(spec.get("_stride",0))*s_
+        foot=(cx+s_*H*(spread+stride*.06),y+H-abs(stride)*H*.04)
+        knee=((hip[0]+foot[0])/2+s_*H*.008,(hip[1]+foot[1])/2)
+        if sit:
+            knee=(hip[0]+s_*H*(.10+.11*sit),hip[1]+H*.035)
+            foot=(knee[0],y+H-H*.08*sit)
         strokes.append(Stroke(hand_polyline(_curve_through(hip, knee, foot, n=12), rng, amp=amp * 0.3),
                               width=w, color=fc))
+        if spec.get("style")=="story":
+            strokes.append(Stroke([foot,(foot[0]+s_*H*.038,foot[1])],width=w,color=fc,dur=.06))
 
     # --- đạo cụ ở tay phải: vẽ sau tay nên phủ lên đầu tay như đang cầm
     prop = spec.get("prop")
@@ -611,7 +688,13 @@ def _build_stick(spec, x, y, rng, theme, width, amp, fc, font_override):
             strokes.append(Stroke(hand_line((px + pw * 0.15, ly), (px + pw * (0.15 + frac * 0.7), ly), rng,
                                             amp=0.4, step=8),
                                   width=w * 0.55, color=theme.get("line", fc), dur=0.08))
-    end = _chain(strokes, gap=0.03)
+    elif prop in ("cash","card","book","bag"):
+        pw,ph=H*.17,H*(.095 if prop in ("cash","card") else .15)
+        px,py=hx-pw*.5,hy-ph*.65
+        col={"cash":(189,219,180),"card":(173,202,230),"book":(239,205,152),"bag":(207,186,157)}[prop]
+        strokes.append(Stroke(round_rect_path(px,py,pw,ph,4),width=w*.7,color=fc,fill=col,dur=.18))
+        strokes.append(Stroke([(px+pw*.2,py+ph*.5),(px+pw*.8,py+ph*.5)],width=w*.55,color=fc,dur=.06))
+    end = _chain(strokes, gap=0.015 if spec.get("style")=="story" else 0.03)
 
     texts = []
     if spec.get("text"):
@@ -1007,6 +1090,20 @@ def build_element(spec, theme, rng, default_font_size=34):
 
     elif kind == "stick":
         strokes, texts = _build_stick(spec, x, y, rng, theme, width, amp, fc, font_override)
+    elif kind == "scene":
+        from stickman_style import scene_items
+        from assets_lib import svg_asset, svg_viewbox
+        names=scene_items(spec["name"])
+        scene_w=float(spec.get("w",840))
+        scene_h=float(spec.get("h",260))
+        for i,name in enumerate(names):
+            vx,vy,vw,vh=svg_viewbox(svg_asset(name))
+            sw=min(scene_w*.27,scene_h*vw/vh)
+            child=build_element({"type":"svg","name":name,"x":x+i*scene_w/3+(scene_w/3-sw)/2,
+                                 "y":y+scene_h-sw*vh/vw,"w":sw,"color":spec.get("color") or [150,146,139],
+                                 "width":max(2,width*.65)},theme,rng)
+            strokes.extend(child.strokes)
+        _chain(strokes,gap=.01)
     elif kind == "checklist":
         strokes, texts = _build_checklist(spec, x, y, rng, theme, width, amp, fc, font_override)
     elif kind == "clock":
