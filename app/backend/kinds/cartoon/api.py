@@ -79,7 +79,7 @@ def export(board,root,asset_root=ASSETS,progress=None):
     for i,s in enumerate(board['scenes']):
         d=root/f"scene-{i:02d}";d.mkdir(exist_ok=True)
         if progress:progress(i,"tts")
-        v=tts.synthesize("edge",{},s["voice_text"],str(d),"vi-VN-NamMinhNeural",1.0)
+        v=tts.synthesize("saydi",{"guidance_scale":2.8,"sentence":450,"paragraph":650},s["voice_text"],str(d),"vi-giong-ke-chuyen-thoi-su",.95)
         duration=scene_duration(s,v,d/"voice.mp3")
         resolve(s,v)
         prepared.append((dict(s,layout_policy='adaptive'),d,v,duration))

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd /srv/stickman-video-studio
+export STICKMAN_WORKFLOW_DATA=/srv/stickman-workflow
+export STICKMAN_WORKFLOW_SNAPSHOT=/www/wwwroot/theloi.io.vn/.dashboard-private/stickman-workflow/status.json
+export STICKMAN_SAYDI_CONFIG_FILE=/www/wwwroot/theloi.io.vn/.dashboard-private/saydi-tts/config.json
+exec .venv/bin/python workflow/run.py "$@"

@@ -1,0 +1,12 @@
+const $=id=>document.getElementById(id),labels={research:'Chờ nghiên cứu',script_review:'Chờ duyệt kịch bản',approved:'Chờ dựng',rendering:'Đang dựng',render_failed:'Lỗi dựng',video_review:'Chờ duyệt video',ready_to_publish:'Sẵn sàng đăng',published:'Đã đăng'};
+let data=null;
+function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function link(url,text){try{const u=new URL(url);if(u.protocol!=='https:')return null;const a=node('a',text);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a}catch{return null}}
+function show(){if(!data)return;const jobs=data.jobs||[],scans=Object.values(data.scans||{});$('updated').textContent='Cập nhật: '+new Date(data.updated).toLocaleString('vi-VN');
+ $('metrics').replaceChildren(...[['Nguồn',scans.length],['Đề tài',jobs.length],['Chờ duyệt video',jobs.filter(x=>x.status==='video_review').length],['Đang dựng',jobs.filter(x=>x.status==='rendering').length],['Sẵn sàng đăng',jobs.filter(x=>x.status==='ready_to_publish').length],['Đã đăng đủ kênh',jobs.filter(x=>x.status==='published').length]].map(([label,n])=>{const e=node('div',null,'metric');e.append(node('strong',n),node('span',label));return e}));
+ $('sources').replaceChildren(...scans.map(s=>{const e=node('div',null,'source');e.append(node('strong',s.name),node('div',s.error?'Lỗi: '+s.error:s.count+' video đã đọc','meta'));return e}));
+ const f=$('filter').value;
+ $('jobs').replaceChildren(...jobs.filter(j=>!f||j.status===f).map(j=>{const e=node('article',null,'job'),tag=node('span',labels[j.status]||j.status,'tag');tag.dataset.state=j.status;e.append(tag,node('h3',j.title),node('div',(j.channel||j.category||'')+(j.views!=null?' · '+Number(j.views).toLocaleString('vi-VN')+' lượt xem nguồn':''),'meta'));if(j.plan)e.append(node('div',j.plan.frame+' · '+j.plan.duration.toFixed(2)+' giây','meta'));if(j.note)e.append(node('p',j.note,'meta'));(j.source_urls||j.sources||[]).forEach((s,i)=>{const a=link(s,'Nguồn '+(i+1));if(a)e.append(a)});return e}));
+}
+async function refresh(){try{const r=await fetch('?status=1',{cache:'no-store',credentials:'same-origin'});if(r.status===401){location.href='/ajx/?next=%2Fajx%2Fstickman%2F';return}if(!r.ok)throw Error();data=await r.json();show()}catch{$('updated').textContent='Không đọc được trạng thái'}}
+$('refresh').onclick=refresh;$('filter').onchange=show;refresh();setInterval(refresh,20000);
