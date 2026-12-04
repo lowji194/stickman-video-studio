@@ -7,7 +7,8 @@ import math, json, subprocess, os
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from ffmpeg_util import ffmpeg_exe
 from cartoon_beats import bounds,ease,prop_card,resolve,PROPS
-from overlay import build_captions,draw_captions
+from cartoon_subtitles import timed_captions,draw_compact
+from cartoon_costumes import preset_roles,draw_hat,draw_details
 from cartoon_locations import LOCATIONS,location
 from cartoon_story import validate_story,scene_duration
 from cartoon_director import SHOTS,PRESENTATIONS,shot_at,actor_layout,panel_layout
@@ -30,6 +31,7 @@ PALETTE.update({
  'clerk':{'shirt':'#D9E2EB','dark':'#7790A8','hair':'#373139','skin':'#F2C7AB','pants':'#455467','outfit':'shirt','glasses':True},
  'doctor':{'shirt':'#F5F5F1','dark':'#9CAEB7','hair':'#53433A','skin':'#F5D0B4','pants':'#4C6371','outfit':'coat','hair_style':'bob'},
 })
+PALETTE.update(preset_roles())
 MOODS=('neutral','happy','worried','sad','thinking','surprised','angry','determined')
 POSES=('idle','talk','phone','think','point','document','give','walk','stop','receive','wave','reach','hands_up','carry','type')
 BACKGROUNDS=('office','home','street','meeting','plain')+LOCATIONS
@@ -106,6 +108,7 @@ def head(role,mood,blink,mouth):
     elif mood in ('sad','worried','angry'):p.line(curve((127,177),(134,161),(147,161),(156,175)),INK,4)
     elif mood=='thinking':p.line([(129,173),(151,169)],INK,4)
     else:p.line(curve((125,164),(132,181),(147,181),(157,164)),INK,4)
+    if c.get("hat"):draw_hat(p,c["hat"],curve)
     return im
 
 MOTION_FPS=60
@@ -191,6 +194,7 @@ def actor(role,mood,pose,tick,height=930,from_pose=None,blend=1.):
         p.path([(139,323),(220,320),(227,399),(145,405)],'#FFFDF7',INK,4)
         for yy in (340,352,364,376):p.line([(153,yy),(211,yy-3)],'#A5B5C6',3)
         for x in (137,223):p.ellipse((x-13,350,x+13,376),c['skin'],INK,3)
+    draw_details(p,c)
     # head is a separate layer, subtle nod and blink independent of limbs.
     blink=(t%3.1)>2.97
     mouth=int((math.sin(t*math.pi*7)+1)*1.49) if pose=='talk' else 0
@@ -388,13 +392,13 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
     d.line((0,top-1,w,top-1),fill='#DBDFE1',width=2)
     d.line((0,bottom,w,bottom),fill='#DBDFE1',width=2)
     if words:
-        draw_captions(d,words,t,1,{'ink':(37,47,63),'accent':(194,75,36),'bg':(250,248,242)},y=int(h*(.82 if adaptive and portrait else .915)),size=int(min(w*.048,h*.055)),max_w=int(w*(.82 if adaptive and portrait else .90)),center_x=w*(.46 if adaptive and portrait else .5))
+        draw_compact(im,words,t,font,center_x=w*(.46 if portrait else .5),bottom=int(h*(.84 if portrait else .96)),max_w=int(w*(.76 if portrait else .86)),size=int(min(w*.046,h*.052)),max_h=int(h*.13),style=scene.get('subtitle_style','compact'))
     if scene.get("phase")=="lesson" and duration-t<.55:
         im=Image.blend(im,Image.new("RGB",(w,h),"#FAF8F2"),smoothstep(1-(duration-t)/.55))
     return im
 
 def captions(v,keywords=()):
-    return build_captions(v,keywords=keywords)
+    return timed_captions(v,keywords=keywords)
 
 def validate(board):
     if board.get('fps',60) not in (30,60):raise ValueError('FPS must be 30 or 60')
@@ -403,6 +407,7 @@ def validate(board):
     if not isinstance(scenes,list) or not 1<=len(scenes)<=20:raise ValueError('1–20 scenes required')
     for s in scenes:
         if not isinstance(s.get('voice_text'),str) or not 1<=len(s['voice_text'])<=600:raise ValueError('Invalid narration')
+        if s.get('subtitle_style','compact') not in ('compact','outline'):raise ValueError('Invalid subtitle style')
         if s.get('shot','auto') not in SHOTS:raise ValueError('Invalid shot')
         if s.get('camera','static') not in ('static','push','pull','pan_left','pan_right'):raise ValueError('Invalid camera')
         if s.get('background','office') not in BACKGROUNDS:raise ValueError('Invalid background')

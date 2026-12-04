@@ -18,7 +18,7 @@
           "height": 0.68
         },
         {
-          "role": "worker",
+          "role": "shipper",
           "x": 0.49,
           "pose": "carry",
           "mood": "neutral",
@@ -65,7 +65,7 @@
           ]
         },
         {
-          "role": "worker",
+          "role": "shipper",
           "x": 0.47,
           "pose": "carry",
           "mood": "neutral",
@@ -229,7 +229,7 @@
           ]
         },
         {
-          "role": "worker",
+          "role": "shipper",
           "x": 0.48,
           "pose": "carry",
           "mood": "neutral",

@@ -10,7 +10,7 @@ from cartoon_beats import cue_time
 from cartoon_story import scene_duration
 from cartoon_director import output_plan
 from cartoon_mux import join_clips
-from overlay import draw_captions
+from cartoon_subtitles import draw_compact
 from ffmpeg_util import ffmpeg_exe
 W,H=1080,1920
 FPS=60
@@ -138,7 +138,7 @@ def scenery(name):
         plant(d,1000,1130,.7)
         if name=='support':
             rr(d,(650,300,1015,650),16,'#EEF2EB','#9DADA4',5)
-            d.text((832,346),'HỖ TRỢ',font=font(35,True),fill='#527568',anchor='mm')
+            d.text((832,346),'TIẾP NHẬN TIN BÁO',font=font(28,True),fill='#527568',anchor='mm')
             for j in range(3):
                 ell(d,(690,405+j*66,724,439+j*66),'#8AA89A')
                 line(d,[(743,422+j*66),(973,422+j*66)],'#A9BEB0',5)
@@ -146,6 +146,18 @@ def scenery(name):
             rr(d,(650,300,1015,650),16,'#F6F0E3','#B8A78D',5)
             d.text((832,349),'TUYỂN DỤNG',font=font(33,True),fill='#927250',anchor='mm')
             for j in range(3):line(d,[(700,420+j*62),(967,420+j*62)],'#C3B49D',5)
+    if name=='bedroom':
+        # Warm lamp glow against a cool night window.
+        light=Image.new('RGBA',(W,H));ld=ImageDraw.Draw(light)
+        ld.ellipse((0,620,365,1150),fill=(255,218,157,48))
+        im=Image.alpha_composite(im.convert('RGBA'),light.filter(ImageFilter.GaussianBlur(90))).convert('RGB')
+    if name=='doorway':
+        d=ImageDraw.Draw(im);rr(d,(760,690,960,910),14,'#D2BCA4','#A98E77',4)
+        for j in range(4):line(d,[(785,737+j*40),(935,737+j*40)],'#AF9379',3)
+    if name=='workroom':
+        light=Image.new('RGBA',(W,H));ld=ImageDraw.Draw(light)
+        for x in (160,580,990):ld.ellipse((x-190,190,x+190,1000),fill=(201,229,240,32))
+        im=Image.alpha_composite(im.convert('RGBA'),light.filter(ImageFilter.GaussianBlur(70))).convert('RGB')
     return im
 @lru_cache(maxsize=220)
 def sprite(role,mood,pose,height,tick):
@@ -156,6 +168,9 @@ def draw_actor(im,spec,t,duration,i):
     tick=round(t*60)%(60 if pose=="walk" else 105)
     a=sprite(role,mood,pose,height,tick)
     if i==1:a=ImageOps.mirror(a)
+    if height>=1250:
+        a=a.crop((0,0,a.width,round(a.height*.58)))
+        y=1280
     f=ease(t/.48)
     if pose=='walk':x+=int(155*ease(t/3.8))
     x+=int(18*(1-f))*(-1 if i==0 else 1)
@@ -203,7 +218,7 @@ def compose_directed(scene,v,t,duration,cue,groups):
     else:
         for i,spec in enumerate(scene['actors']):
             spec=list(spec)
-            if kind=='reaction':spec[4]=1450;spec[5]=1260
+            if kind=='reaction':spec[4]=1280;spec[5]=1500
             # During a compact callout, keep heads below the top panel; no abrupt scale jumps.
             if not scene.get('rows') and kind not in ('warning','reaction','insert'):
                 amount=1
@@ -236,10 +251,8 @@ def compose_directed(scene,v,t,duration,cue,groups):
     # Do not plaster callouts throughout every shot: show for a short cue window.
     if kind=='warning' or insert or (not scene.get('rows') and kind not in ('insert','reaction') and cue<=t<cue+3.6):
         panel(im,scene,t,cue,'warning' if kind=='warning' else 'insert' if insert else kind)
-    # High contrast subtitle region inside mobile safe area.
-    d=ImageDraw.Draw(im)
-    rr(d,(42,1455,938,1655),24,'#202D3B')
-    draw_captions(d,groups,t,1,{'ink':(251,247,238),'accent':(255,210,122),'bg':(32,45,59)},y=1542,size=52,max_w=820,center_x=490)
+    # Compact subtitle appears only while a timed phrase is active.
+    draw_compact(im,groups,t,font,center_x=490,bottom=1600,max_w=810,size=52,max_h=220,style=scene.get('subtitle_style','compact'))
     if t>duration-.5 and scene['phase']=='lesson':
         im=Image.blend(im,Image.new('RGBA',im.size,'#233E4B'),ease((t-duration+.5)/.5))
     return im.convert('RGB')

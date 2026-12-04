@@ -7,7 +7,7 @@ from cartoon_beats import resolve
 from cartoon_mux import join_clips
 class V33(unittest.TestCase):
  def test_catalog(self):
-    self.assertEqual(len(PALETTE),10)
+    self.assertGreaterEqual(len(PALETTE),18)
     self.assertEqual(len(POSES),15)
     self.assertEqual(len(BACKGROUNDS),15)
     self.assertEqual(len(PROPS),27)

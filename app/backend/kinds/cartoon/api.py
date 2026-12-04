@@ -8,6 +8,7 @@ from core import store
 from kinds.handdrawn.engine import SKILL_SCRIPTS
 from cartoon_v3 import compose,validate,encode_scene,safe_asset,PALETTE,MOODS,POSES,BACKGROUNDS,FRAMES
 from cartoon_beats import resolve,PROPS
+from cartoon_costumes import ROLE_LABELS
 from cartoon_mux import join_clips
 from cartoon_director import output_plan,estimate_duration
 from cartoon_story import scene_duration
@@ -31,7 +32,7 @@ def clean(board):
 @router.get("/cartoon",response_class=HTMLResponse)
 def studio():return Path(__file__).with_name("studio.html").read_text()
 @router.get("/api/cartoon/catalog")
-def catalog():return {"roles":list(PALETTE),"moods":MOODS,"poses":POSES,"backgrounds":BACKGROUNDS,"props":PROPS,"frames":FRAMES,"image_model":provider.MODEL,"image_configured":bool(os.environ.get("STICKMAN_IMAGE_API_KEY"))}
+def catalog():return {"roles":list(PALETTE),"role_labels":ROLE_LABELS,"moods":MOODS,"poses":POSES,"backgrounds":BACKGROUNDS,"props":PROPS,"frames":FRAMES,"image_model":provider.MODEL,"image_configured":bool(os.environ.get("STICKMAN_IMAGE_API_KEY"))}
 @router.get("/api/cartoon/example")
 def example(topic:str="shark-thuy"):
     if topic not in ("shark-thuy","cambodia-scam","cambodia-v33","online-shopping-v33","cambodia-v34","online-shopping-v34"):raise HTTPException(404,"Unknown example")

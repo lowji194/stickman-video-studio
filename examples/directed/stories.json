@@ -16,7 +16,7 @@
             1010
           ]
         ],
-        "voice_text": "Lan vừa mất việc. Tối ấy, nhìn mẹ đếm từng tờ tiền để trả tiền nhà, cô chỉ muốn tìm một công việc đủ sống. Đúng lúc đó, điện thoại sáng lên.",
+        "voice_text": "Lan vừa mất việc. Tối ấy, nhìn mẹ đếm từng tờ tiền để trả tiền nhà, cô thầm nghĩ: mình phải kiếm được việc. Đúng lúc đó, điện thoại sáng lên.",
         "cue": "điện thoại",
         "prop": "chat",
         "headline": "Một tin nhắn lúc nửa đêm",
@@ -122,7 +122,7 @@
             900
           ],
           [
-            "officer",
+            "police_vn",
             "talk",
             "determined",
             790,
@@ -157,7 +157,8 @@
           "Kiểm chứng công việc",
           "Báo lịch trình cho gia đình",
           "Cầu cứu khi an toàn"
-        ]
+        ],
+        "subtitle_style": "outline"
       }
     ]
   },
@@ -178,7 +179,7 @@
             920
           ],
           [
-            "worker",
+            "shipper",
             "carry",
             "neutral",
             810,
@@ -205,7 +206,7 @@
             900
           ],
           [
-            "worker",
+            "shipper",
             "carry",
             "neutral",
             800,
@@ -261,7 +262,7 @@
             1490
           ]
         ],
-        "voice_text": "Không có đơn nào trùng khớp. Minh nhận ra rằng một người biết tên và địa chỉ của mình chưa chắc là người bán thật. Nếu vội vàng, anh có thể mất tiền, thậm chí lộ thông tin tài khoản.",
+        "voice_text": "Minh nhìn chằm chằm vào màn hình. Không có đơn hàng nào trùng khớp. Tên và địa chỉ đều đúng, nhưng kiện hàng thì không rõ nguồn. Chỉ một phút vội vàng, anh có thể mất tiền và lộ thông tin tài khoản.",
         "cue": "mất tiền",
         "prop": "bank_card",
         "headline": "Thông tin đúng ≠ đơn hàng thật"
@@ -280,7 +281,7 @@
             900
           ],
           [
-            "worker",
+            "shipper",
             "carry",
             "neutral",
             790,
@@ -315,7 +316,8 @@
           "Đối chiếu đơn hàng",
           "Không mở đường dẫn lạ",
           "Không chia sẻ mã xác thực"
-        ]
+        ],
+        "subtitle_style": "outline"
       }
     ]
   }
