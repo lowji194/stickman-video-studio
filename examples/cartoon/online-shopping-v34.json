@@ -1,0 +1,324 @@
+{
+  "fps": 60,
+  "frame": "16:9",
+  "complete_story": true,
+  "scenes": [
+    {
+      "phase": "hook",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Một kiện hàng chưa từng đặt",
+      "background": "home",
+      "voice_text": "Minh đang ở nhà thì có người giao hàng gọi cửa. Kiện hàng ghi tên và số điện thoại của anh, nhưng Minh không nhớ mình đã đặt món đồ nào.",
+      "actors": [
+        {
+          "role": "minh",
+          "x": 0.25,
+          "pose": "phone",
+          "mood": "surprised",
+          "height": 0.68
+        },
+        {
+          "role": "worker",
+          "x": 0.49,
+          "pose": "carry",
+          "mood": "neutral",
+          "height": 0.58,
+          "facing": "left"
+        }
+      ],
+      "beats": [
+        {
+          "cue": "kiện hàng",
+          "prop": "parcel",
+          "text": "Kiện hàng không rõ nguồn",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        }
+      ],
+      "keywords": [
+        "kiện hàng"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "setup",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Thông tin đúng chưa chắc đơn hàng thật",
+      "background": "home",
+      "voice_text": "Người giao hàng nói đây là đơn thu tiền khi nhận. Minh suýt thanh toán vì địa chỉ trên gói hàng hoàn toàn chính xác. Anh quyết định kiểm tra trước.",
+      "actors": [
+        {
+          "role": "minh",
+          "x": 0.23,
+          "pose": "document",
+          "mood": "thinking",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "kiểm tra",
+              "pose": "phone",
+              "mood": "determined"
+            }
+          ]
+        },
+        {
+          "role": "worker",
+          "x": 0.47,
+          "pose": "carry",
+          "mood": "neutral",
+          "height": 0.57,
+          "facing": "left"
+        }
+      ],
+      "beats": [
+        {
+          "cue": "thu tiền",
+          "prop": "receipt",
+          "text": "Thông tin trên kiện hàng",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Tên người nhận: Minh",
+            "Địa chỉ: trùng khớp",
+            "Thanh toán khi nhận"
+          ]
+        }
+      ],
+      "keywords": [
+        "thu tiền"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "escalation",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Một tin nhắn khiến anh nghi ngờ",
+      "background": "bedroom",
+      "voice_text": "Minh nhận thêm tin nhắn yêu cầu thanh toán qua đường dẫn lạ. Anh không bấm vào đó mà mở ứng dụng mua sắm chính thức để đối chiếu đơn hàng.",
+      "actors": [
+        {
+          "role": "minh",
+          "x": 0.28,
+          "pose": "phone",
+          "mood": "worried",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "ứng dụng",
+              "pose": "think",
+              "mood": "determined"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "tin nhắn",
+          "prop": "chat",
+          "text": "Tin nhắn đáng ngờ",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Yêu cầu chuyển tiền",
+            "Đường dẫn không rõ nguồn"
+          ]
+        },
+        {
+          "cue": "đối chiếu",
+          "prop": "receipt",
+          "text": "Lịch sử mua hàng",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Không tìm thấy đơn tương ứng"
+          ]
+        }
+      ],
+      "keywords": [
+        "tin nhắn",
+        "đối chiếu"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "consequence",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Nếu vội vàng, tiền có thể mất",
+      "background": "bank",
+      "voice_text": "Không tìm thấy đơn hàng, Minh hiểu rằng tên và địa chỉ có thể bị lợi dụng. Nếu vội chuyển tiền hoặc cung cấp mã xác thực, anh có thể mất tiền.",
+      "actors": [
+        {
+          "role": "minh",
+          "x": 0.28,
+          "pose": "think",
+          "mood": "worried",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "mất tiền",
+              "pose": "stop",
+              "mood": "surprised"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "chuyển tiền",
+          "prop": "bank_card",
+          "text": "Rủi ro thanh toán",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "mã xác thực",
+          "prop": "lock",
+          "text": "Không chia sẻ mã xác thực",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        }
+      ],
+      "keywords": [
+        "chuyển tiền",
+        "mã xác thực"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "resolution",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Minh từ chối nhận kiện hàng",
+      "background": "home",
+      "voice_text": "Minh từ chối nhận và không chuyển tiền. Anh liên hệ đơn vị vận chuyển bằng số chính thức, lưu lại thông tin đáng ngờ và báo cáo tin nhắn. Sự việc được xử lý mà không mất tiền.",
+      "actors": [
+        {
+          "role": "minh",
+          "x": 0.22,
+          "pose": "stop",
+          "mood": "determined",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "liên hệ",
+              "pose": "phone",
+              "mood": "neutral"
+            },
+            {
+              "cue": "không mất tiền",
+              "pose": "idle",
+              "mood": "happy"
+            }
+          ]
+        },
+        {
+          "role": "worker",
+          "x": 0.48,
+          "pose": "carry",
+          "mood": "neutral",
+          "height": 0.58,
+          "facing": "left"
+        }
+      ],
+      "beats": [
+        {
+          "cue": "từ chối",
+          "prop": "parcel",
+          "text": "Từ chối đơn không xác minh",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "số chính thức",
+          "prop": "phone",
+          "text": "Liên hệ kênh chính thức",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "báo cáo",
+          "prop": "shield",
+          "text": "Lưu lại và báo cáo",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        }
+      ],
+      "keywords": [
+        "từ chối",
+        "số chính thức",
+        "báo cáo"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "lesson",
+      "label": "BÀI HỌC PHÒNG TRÁNH",
+      "title": "Kiểm tra đơn trước khi trả tiền",
+      "background": "home",
+      "voice_text": "Hãy kiểm tra lịch sử đơn hàng, xác minh người bán và số tiền cần trả. Không bấm đường dẫn lạ hoặc cung cấp mã xác thực. Chỉ thanh toán khi biết rõ mình đang mua gì.",
+      "actors": [
+        {
+          "role": "minh",
+          "x": 0.27,
+          "pose": "talk",
+          "mood": "determined",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "thanh toán",
+              "pose": "idle",
+              "mood": "happy"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "kiểm tra",
+          "prop": "check",
+          "text": "Ba nguyên tắc an toàn",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Đối chiếu đơn trong ứng dụng",
+            "Không mở đường dẫn lạ",
+            "Không chia sẻ mã xác thực"
+          ]
+        }
+      ],
+      "keywords": [
+        "kiểm tra"
+      ],
+      "tail": 2.5
+    }
+  ]
+}

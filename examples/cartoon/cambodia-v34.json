@@ -1,0 +1,366 @@
+{
+  "fps": 60,
+  "frame": "16:9",
+  "complete_story": true,
+  "scenes": [
+    {
+      "phase": "hook",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Một tin tuyển dụng đổi cả cuộc đời",
+      "background": "bedroom",
+      "voice_text": "Lan muốn kiếm tiền giúp mẹ. Một tin nhắn tuyển dụng hứa lương cao, bao ăn ở tại Campuchia. Cô tưởng mình vừa tìm được cơ hội đổi đời.",
+      "actors": [
+        {
+          "role": "lan",
+          "x": 0.27,
+          "pose": "phone",
+          "mood": "happy",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "cơ hội",
+              "pose": "think",
+              "mood": "happy"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "tin nhắn",
+          "prop": "chat",
+          "text": "Tin tuyển dụng",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Thu nhập hấp dẫn",
+            "Bao ăn ở",
+            "Không cần kinh nghiệm"
+          ]
+        }
+      ],
+      "keywords": [
+        "tin nhắn"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "setup",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Lời hứa không có bảo đảm",
+      "background": "recruitment",
+      "voice_text": "Người môi giới giục Lan lên đường ngay. Không có hợp đồng rõ ràng, cô vẫn đồng ý vì tin lời hứa. Mẹ cô lo lắng nhưng không biết nơi con sẽ đến.",
+      "actors": [
+        {
+          "role": "recruiter",
+          "x": 0.2,
+          "pose": "talk",
+          "mood": "neutral",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "giục",
+              "pose": "point",
+              "mood": "determined"
+            }
+          ]
+        },
+        {
+          "role": "lan",
+          "x": 0.46,
+          "pose": "document",
+          "mood": "worried",
+          "height": 0.59,
+          "facing": "left",
+          "events": [
+            {
+              "cue": "đồng ý",
+              "pose": "receive",
+              "mood": "neutral"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "hợp đồng",
+          "prop": "contract",
+          "text": "Thông tin còn thiếu",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Không rõ doanh nghiệp",
+            "Không có hợp đồng",
+            "Chưa xác minh địa chỉ"
+          ]
+        }
+      ],
+      "keywords": [
+        "hợp đồng"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "escalation",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Từ chuyến đi đến cạm bẫy",
+      "background": "transport",
+      "voice_text": "Sau khi tới nơi, Lan bị giữ hộ chiếu. Cô không được tự do rời đi và bị ép làm việc trước máy tính. Lời hứa ban đầu biến mất.",
+      "actors": [
+        {
+          "role": "lan",
+          "x": 0.24,
+          "pose": "walk",
+          "mood": "worried",
+          "height": 0.68,
+          "travel": 0.08,
+          "events": [
+            {
+              "cue": "hộ chiếu",
+              "pose": "stop",
+              "mood": "surprised"
+            },
+            {
+              "cue": "máy tính",
+              "pose": "type",
+              "mood": "sad"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "tới nơi",
+          "prop": "passport",
+          "text": "Hộ chiếu bị giữ",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "rời đi",
+          "prop": "lock",
+          "text": "Mất quyền tự do",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "máy tính",
+          "prop": "computer",
+          "text": "Bị ép làm việc",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        }
+      ],
+      "keywords": [
+        "tới nơi",
+        "rời đi",
+        "máy tính"
+      ],
+      "tail": 0.65,
+      "background_events": [
+        {
+          "cue": "máy tính",
+          "background": "workroom"
+        }
+      ]
+    },
+    {
+      "phase": "consequence",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Gia đình nhận ra bất thường",
+      "background": "workroom",
+      "voice_text": "Lan rất sợ và không thể liên lạc thường xuyên. Ở nhà, mẹ nhận ra con gặp nguy hiểm. Bà lưu lại tin nhắn và thông tin liên quan.",
+      "actors": [
+        {
+          "role": "lan",
+          "x": 0.23,
+          "pose": "think",
+          "mood": "sad",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "liên lạc",
+              "pose": "phone",
+              "mood": "worried"
+            }
+          ]
+        },
+        {
+          "role": "mother",
+          "x": 0.48,
+          "pose": "phone",
+          "mood": "worried",
+          "height": 0.58,
+          "enter": 3
+        }
+      ],
+      "beats": [
+        {
+          "cue": "liên lạc",
+          "prop": "phone",
+          "text": "Liên lạc bị hạn chế",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "tin nhắn",
+          "prop": "chat",
+          "text": "Thông tin cần lưu",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Tin tuyển dụng",
+            "Tên người liên hệ",
+            "Thông tin nơi đến"
+          ]
+        }
+      ],
+      "keywords": [
+        "liên lạc",
+        "tin nhắn"
+      ],
+      "tail": 0.65,
+      "background_events": [
+        {
+          "cue": "Ở nhà",
+          "background": "bedroom"
+        }
+      ]
+    },
+    {
+      "phase": "resolution",
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Tìm sự hỗ trợ an toàn",
+      "background": "support",
+      "voice_text": "Mẹ Lan báo cơ quan chức năng và tìm hỗ trợ ngoại giao. Trong tình huống giả định này, Lan được hỗ trợ trở về an toàn. Không phải trường hợp nào cũng kết thúc như vậy.",
+      "actors": [
+        {
+          "role": "mother",
+          "x": 0.19,
+          "pose": "phone",
+          "mood": "worried",
+          "height": 0.61,
+          "events": [
+            {
+              "cue": "an toàn",
+              "pose": "talk",
+              "mood": "happy"
+            }
+          ]
+        },
+        {
+          "role": "officer",
+          "x": 0.44,
+          "pose": "talk",
+          "mood": "determined",
+          "height": 0.65,
+          "facing": "left",
+          "events": [
+            {
+              "cue": "hỗ trợ",
+              "pose": "point",
+              "mood": "neutral"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "cơ quan chức năng",
+          "prop": "shield",
+          "text": "Tìm hỗ trợ chính thức",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        },
+        {
+          "cue": "trở về",
+          "prop": "family",
+          "text": "Gia đình đoàn tụ",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object"
+        }
+      ],
+      "keywords": [
+        "cơ quan chức năng",
+        "trở về"
+      ],
+      "tail": 0.65
+    },
+    {
+      "phase": "lesson",
+      "label": "BÀI HỌC PHÒNG TRÁNH",
+      "title": "Đừng để lời hứa thay thế kiểm chứng",
+      "background": "home",
+      "voice_text": "Bài học là xác minh doanh nghiệp, hợp đồng và địa chỉ trước khi đi. Báo cho gia đình biết lịch trình. Nếu gặp nguy hiểm, cầu cứu khi có thể làm vậy an toàn.",
+      "actors": [
+        {
+          "role": "lan",
+          "x": 0.26,
+          "pose": "talk",
+          "mood": "determined",
+          "height": 0.68,
+          "events": [
+            {
+              "cue": "gia đình",
+              "pose": "phone",
+              "mood": "neutral"
+            },
+            {
+              "cue": "an toàn",
+              "pose": "idle",
+              "mood": "happy"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "xác minh",
+          "prop": "check",
+          "text": "Ba việc cần nhớ",
+          "x": 0.78,
+          "y": 0.45,
+          "width": 0.35,
+          "hold": 25,
+          "mode": "object",
+          "rows": [
+            "Xác minh công việc",
+            "Báo lịch trình cho người thân",
+            "Tìm hỗ trợ khi an toàn"
+          ]
+        }
+      ],
+      "keywords": [
+        "xác minh"
+      ],
+      "tail": 2.5
+    }
+  ]
+}

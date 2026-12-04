@@ -9,6 +9,8 @@ from ffmpeg_util import ffmpeg_exe
 from cartoon_beats import bounds,ease,prop_card,resolve,PROPS
 from overlay import build_captions,draw_captions
 from cartoon_locations import LOCATIONS,location
+from cartoon_story import validate_story,scene_duration
+from cartoon_set_detail import interface_panel,decorate
 
 FONTS=Path(__file__).resolve().parents[1]/'assets/fonts'
 INK='#252731'
@@ -229,7 +231,7 @@ def background(kind,w,h):
         for a in (-.7,0,.7):
             p.line([(x,y-62),(x+int(a*52),y-145)],'#6F9F87',6)
             p.ellipse((x+int(a*52)-20,y-165,x+int(a*52)+23,y-115),'#83B49A',None)
-    return im
+    return decorate(im,kind)
 def fit_text(draw,text,maxw,size,bold=True):
     while size>14:
         f=font(size,bold)
@@ -259,6 +261,9 @@ def scaled_actor(role,mood,pose,tick,height,from_pose=None,blend=1.):
 def cached_prop(kind,text,w,h,mode="card"):
     return prop_card(kind,text,w,h,font,mode)
 
+@lru_cache(maxsize=32)
+def cached_panel(kind,title,rows,w,h):
+    return interface_panel(kind,title,rows,w,h,font)
 def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
     w,h=FRAMES[frame];_,top,_,bottom=bounds(w,h);sh=bottom-top
     im=Image.new('RGB',(w,h),'#FAF8F2')
@@ -319,7 +324,7 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
             f=ease(age/.36);cw=int(min(w*b.get('width',.30),sh*.65));ch=int(cw*.86)
             x=int(w*b.get('x',.78)-cw/2);y=int(sh*b.get('y',.48)-ch/2+sh*.05*(1-f))
             x=max(6,min(w-cw-6,x));y=max(6,min(sh-ch-6,y))
-            card=cached_prop(b['prop'],b.get('text',''),cw,ch,b.get('mode','card'))
+            card=cached_panel(b['prop'],b.get('text',''),tuple(b['rows']),cw,ch) if b.get('rows') else cached_prop(b['prop'],b.get('text',''),cw,ch,b.get('mode','card'))
             if f<1:
                 card=card.copy();card.putalpha(card.getchannel('A').point(lambda v:round(v*f)))
             stage.alpha_composite(card,(x,y))
@@ -345,6 +350,8 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
     d.line((0,bottom,w,bottom),fill='#DBDFE1',width=2)
     if words:
         draw_captions(d,words,t,1,{'ink':(37,47,63),'accent':(194,75,36),'bg':(250,248,242)},y=int(h*.915),size=int(min(w*.045,h*.055)),max_w=int(w*.90),center_x=w/2)
+    if scene.get("phase")=="lesson" and duration-t<.55:
+        im=Image.blend(im,Image.new("RGB",(w,h),"#FAF8F2"),smoothstep(1-(duration-t)/.55))
     return im
 
 def captions(v,keywords=()):
@@ -387,12 +394,16 @@ def validate(board):
             if not .08<=b.get('width',.30)<=.45:raise ValueError('Invalid beat width')
             for key in ('x','y'):
                 if key in b and not .05<=b[key]<=.95:raise ValueError('Invalid beat position')
+        if not .3<=s.get('tail',.65)<=4:raise ValueError('Invalid scene tail')
+        for b in s.get('beats',[]):
+            if 'rows' in b and (not isinstance(b['rows'],list) or not 1<=len(b['rows'])<=4 or any(not isinstance(r,str) or len(r)>80 for r in b['rows'])):raise ValueError('Invalid panel rows')
+    validate_story(board)
     return board
 def encode_scene(scene,v,audio,out,frame='16:9',fps=60,asset_root=None):
     if fps not in (30,60):raise ValueError('FPS must be 30 or 60')
-    w,h=FRAMES[frame];duration=float(v['duration'])+.30;n=math.ceil(duration*fps)
+    w,h=FRAMES[frame];duration=scene_duration(scene,v,audio);n=math.ceil(duration*fps)
     scene=resolve(scene,v);groups=captions(v,scene.get('keywords',[]));out=Path(out)
-    cmd=[ffmpeg_exe(),'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(audio),'-af','apad=pad_dur=0.3','-c:v','libx264','-preset','veryfast','-crf','16','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-t',str(n/fps),'-movflags','+faststart',str(out)]
+    cmd=[ffmpeg_exe(),'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(audio),'-af','apad','-c:v','libx264','-preset','veryfast','-crf','16','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-t',str(n/fps),'-movflags','+faststart',str(out)]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=subprocess.PIPE)
     try:
         for i in range(n):p.stdin.write(compose(scene,i/fps,duration,frame,groups,asset_root).tobytes())

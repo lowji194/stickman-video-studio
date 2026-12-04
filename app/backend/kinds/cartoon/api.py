@@ -32,7 +32,7 @@ def studio():return Path(__file__).with_name("studio.html").read_text()
 def catalog():return {"roles":list(PALETTE),"moods":MOODS,"poses":POSES,"backgrounds":BACKGROUNDS,"props":PROPS,"frames":FRAMES,"image_model":provider.MODEL,"image_configured":bool(os.environ.get("STICKMAN_IMAGE_API_KEY"))}
 @router.get("/api/cartoon/example")
 def example(topic:str="shark-thuy"):
-    if topic not in ("shark-thuy","cambodia-scam","cambodia-v33","online-shopping-v33"):raise HTTPException(404,"Unknown example")
+    if topic not in ("shark-thuy","cambodia-scam","cambodia-v33","online-shopping-v33","cambodia-v34","online-shopping-v34"):raise HTTPException(404,"Unknown example")
     return json.loads(EXAMPLE.with_name(topic+".json").read_text())
 @router.get("/api/cartoon/assets")
 def assets():return [{"id":p.stem,"url":"/api/cartoon/assets/"+p.stem} for p in sorted(ASSETS.glob("*.png"))]

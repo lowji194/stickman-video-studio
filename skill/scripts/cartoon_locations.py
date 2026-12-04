@@ -1,5 +1,6 @@
 """Reusable flat illustrated environments; normalized geometry, independent of topic."""
 from PIL import Image,ImageDraw
+from cartoon_set_detail import decorate
 LOCATIONS=('bedroom','recruitment','transport','workroom','support','shop','hospital','bank','classroom','cafe')
 def location(kind,w,h):
     # Draw at 2x on a native-aspect virtual canvas to avoid stretched objects.
@@ -83,4 +84,4 @@ def location(kind,w,h):
         for y in (.30,.45):line([(.68,y),(.92,y)],'#AC957C',3)
         for x in (.14,.69):
             ellipse(x,.58,x+.16,.65,'#C0A68B');line([(x+.08,.63),(x+.08,.77)],'#A58D76',6)
-    return im.resize((w,h),Image.Resampling.LANCZOS)
+    return decorate(im,kind).resize((w,h),Image.Resampling.LANCZOS)
