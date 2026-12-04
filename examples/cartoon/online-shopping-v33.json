@@ -1,0 +1,53 @@
+{
+  "fps": 60,
+  "frame": "16:9",
+  "scenes": [
+    {
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Đơn hàng không đặt",
+      "background": "shop",
+      "voice_text": "Minh nhận một kiện hàng lạ. Anh kiểm tra đơn hàng trước khi thanh toán.",
+      "actors": [
+        {
+          "role": "minh",
+          "pose": "receive",
+          "x": 0.25,
+          "events": [
+            {
+              "cue": "kiểm tra",
+              "pose": "phone",
+              "mood": "thinking"
+            }
+          ]
+        },
+        {
+          "role": "worker",
+          "pose": "carry",
+          "x": 0.49,
+          "height": 0.58,
+          "facing": "left"
+        }
+      ],
+      "beats": [
+        {
+          "cue": "kiện hàng",
+          "prop": "parcel",
+          "text": "Kiện hàng lạ",
+          "mode": "object",
+          "x": 0.8
+        },
+        {
+          "cue": "kiểm tra",
+          "prop": "receipt",
+          "text": "Kiểm tra đơn hàng",
+          "mode": "object",
+          "x": 0.8
+        }
+      ],
+      "keywords": [
+        "kiện hàng",
+        "kiểm tra"
+      ]
+    }
+  ]
+}

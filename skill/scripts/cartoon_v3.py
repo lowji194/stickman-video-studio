@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from ffmpeg_util import ffmpeg_exe
 from cartoon_beats import bounds,ease,prop_card,resolve,PROPS
 from overlay import build_captions,draw_captions
+from cartoon_locations import LOCATIONS,location
 
 FONTS=Path(__file__).resolve().parents[1]/'assets/fonts'
 INK='#252731'
@@ -18,9 +19,17 @@ PALETTE={
     'advisor':{'shirt':'#4D586E','dark':'#32394B','hair':'#292D37','skin':'#EDC3A6','pants':'#373D50','outfit':'suit'},
     'worker':{'shirt':'#82B6A1','dark':'#4B8574','hair':'#403A38','skin':'#EBC3A3','pants':'#46546A','outfit':'tee'},
 }
+PALETTE.update({
+ 'recruiter':{'shirt':'#A77B56','dark':'#76523A','hair':'#413530','skin':'#EAC29F','pants':'#51443F','outfit':'jacket','hair_style':'short'},
+ 'officer':{'shirt':'#668A83','dark':'#355C58','hair':'#303B3D','skin':'#E9C5A9','pants':'#344A4A','outfit':'uniform','hair_style':'short'},
+ 'mother':{'shirt':'#8876B5','dark':'#61528D','hair':'#514A49','skin':'#F3D1B9','pants':'#49445D','outfit':'cardigan','hair_style':'bob','glasses':True},
+ 'student':{'shirt':'#D4A65B','dark':'#9C7339','hair':'#372F35','skin':'#F8D5BC','pants':'#414C60','outfit':'hoodie','hair_style':'short'},
+ 'clerk':{'shirt':'#D9E2EB','dark':'#7790A8','hair':'#373139','skin':'#F2C7AB','pants':'#455467','outfit':'shirt','glasses':True},
+ 'doctor':{'shirt':'#F5F5F1','dark':'#9CAEB7','hair':'#53433A','skin':'#F5D0B4','pants':'#4C6371','outfit':'coat','hair_style':'bob'},
+})
 MOODS=('neutral','happy','worried','sad','thinking','surprised','angry','determined')
-POSES=('idle','talk','phone','think','point','document','give','walk','stop')
-BACKGROUNDS=('office','home','street','meeting','plain')
+POSES=('idle','talk','phone','think','point','document','give','walk','stop','receive','wave','reach','hands_up','carry','type')
+BACKGROUNDS=('office','home','street','meeting','plain')+LOCATIONS
 FRAMES={'16:9':(1920,1080),'9:16':(1080,1920),'4:5':(1080,1350)}
 def curve(p0,p1,p2,p3,n=48):
     return [((1-t)**3*p0[0]+3*(1-t)**2*t*p1[0]+3*(1-t)*t*t*p2[0]+t**3*p3[0],
@@ -54,7 +63,7 @@ def outline(p,shape,fill,w=4):p.path(smooth(shape),fill,w=w)
 @lru_cache(maxsize=12)
 def head(role,mood,blink,mouth):
     c=PALETTE[role];im=Image.new('RGBA',(1120,1020));p=Pen(im)
-    if role=='lan':
+    if role=='lan' or c.get('hair_style')=='bob':
         # A single bob silhouette. The face boundary is the hairline;
         # no second crown contour drawn over the same hair mass.
         outline(p,[(30,126),(22,64),(48,19),(101,12),(147,-1),(213,13),(239,55),
@@ -70,7 +79,9 @@ def head(role,mood,blink,mouth):
     else:
         p.ellipse((27,111,65,162),c['skin']);p.ellipse((215,111,251,162),c['skin'])
         outline(p,[(44,106),(36,49),(80,24),(139,23),(200,22),(239,53),(236,114),(243,177),(205,220),(140,228),(75,224),(34,182),(44,106)],c['skin'],5)
-        outline(p,[(43,119),(24,80),(42,37),(74,28),(87,10),(146,13),(175,25),(220,17),(245,48),(240,100),(237,122),(229,134),(221,111),(221,87),(206,68),(200,65),(179,88),(148,91),(124,73),(97,93),(68,95),(53,108),(50,119),(46,122),(43,119)],c['hair'],5)
+        if c.get('hair_style')=='short':
+            outline(p,[(43,119),(28,75),(40,27),(99,22),(165,6),(226,22),(241,67),(246,94),(238,111),(231,122),(221,90),(204,78),(189,69),(140,88),(92,83),(62,100),(55,120),(47,123),(43,119)],c['hair'],5)
+        else: outline(p,[(43,119),(24,80),(42,37),(74,28),(87,10),(146,13),(175,25),(220,17),(245,48),(240,100),(237,122),(229,134),(221,111),(221,87),(206,68),(200,65),(179,88),(148,91),(124,73),(97,93),(68,95),(53,108),(50,119),(46,122),(43,119)],c['hair'],5)
     # brows and eyes; one eyebrow path per side, no overlaps
     worried=mood in ('worried','sad','thinking')
     stern=mood in ('angry','determined')
@@ -83,6 +94,9 @@ def head(role,mood,blink,mouth):
         if blink or mood=='happy' and mouth==2:p.line(curve((x-9,130),(x-4,121),(x+4,121),(x+9,130)),INK,5)
         else:
             p.ellipse((x-7,120,x+7,137),INK,None)
+    if c.get('glasses'):
+        for x in (104,178):p.rr((x-25,113,x+25,143),9,None,INK,3)
+        p.line([(129,126),(153,126)],INK,3)
     if mouth or mood=='surprised':
         p.ellipse((128,159,154,184 if mouth==2 or mood=='surprised' else 174),'#532F3B',INK,3)
         if mouth==2:p.ellipse((134,172,148,180),'#EF8F99',None)
@@ -107,6 +121,11 @@ def arm_joints(pose,side,t):
         elbow=(267,337);hand=(237,209+gesture*5) if pose=='phone' else (211,232+gesture*3)
     if pose=='document':
         elbow=(180+side*91,339);hand=(180+side*43,365+gesture*3)
+    if pose in ('receive','reach','carry'):
+        elbow=(180+side*86,345);hand=(180+side*(130 if pose=='reach' else 48 if pose=='carry' else 112),350+gesture*6)
+    if pose=='wave' and side==1:elbow=(266,312);hand=(292+gesture*12,246)
+    if pose=='hands_up':elbow=(180+side*95,310);hand=(180+side*108,236+gesture*4)
+    if pose=='type':elbow=(180+side*90,350);hand=(180+side*50,393+gesture*4*side)
     return elbow,hand
 
 @lru_cache(maxsize=24)
@@ -127,8 +146,11 @@ def actor(role,mood,pose,tick,height=930,from_pose=None,blend=1.):
     if c['outfit']=='cardigan':
         p.path([(158,249),(180,271),(202,249),(207,440),(153,440)],'#FFF8F2',INK,3)
         p.line([(150,260),(146,437)],c['dark'],4);p.line([(210,260),(215,437)],c['dark'],4)
-    elif c['outfit']=='tee':
+    elif c['outfit'] in ('tee','hoodie'):
         p.line(curve((158,245),(162,278),(198,278),(204,245)),INK,4)
+        if c['outfit']=='hoodie':
+            p.line([(158,260),(160,312)],c['dark'],3);p.line([(202,260),(199,312)],c['dark'],3)
+            p.rr((144,378,216,416),10,c['dark'],INK,2)
     else:
         p.path([(157,245),(180,270),(148,290),(138,262)],'#F7F7F8' if c['outfit']=='suit' else c['dark'],INK,3)
         p.path([(204,245),(180,270),(212,290),(222,262)],'#F7F7F8' if c['outfit']=='suit' else c['dark'],INK,3)
@@ -142,6 +164,10 @@ def actor(role,mood,pose,tick,height=930,from_pose=None,blend=1.):
             for yy in (306,342,378,414):p.ellipse((176,yy-3,182,yy+3),'#F5F7FA',c['dark'],1)
             p.rr((203,304,233,331),3,c['shirt'],INK,2)
             p.line([(204,310),(231,310)],c['dark'],2)
+    if c['outfit']=='uniform':
+        for x in (126,220):p.rr((x-10,260,x+10,270),3,'#D1C18A',INK,2)
+        p.rr((204,292,231,303),2,'#DCE4DB',INK,2)
+    if c['outfit'] in ('jacket','coat'):p.line([(180,275),(180,439)],c['dark'],5)
     p.line([(125,431),(235,431)],c['dark'],3)
     # Arms: individual upper arm / forearm / hand; sleeves and cuffs.
     for side in (-1,1):
@@ -176,6 +202,7 @@ def actor(role,mood,pose,tick,height=930,from_pose=None,blend=1.):
 def font(n,bold=False):return ImageFont.truetype(str(FONTS/('BeVietnamPro-SemiBold.ttf' if bold else 'BeVietnamPro-Regular.ttf')),n)
 @lru_cache(maxsize=24)
 def background(kind,w,h):
+    if kind in LOCATIONS:return location(kind,w,h)
     im=Image.new('RGB',(w,h),'#F5F1E8');p=Pen(im,1);d=p.d
     horizon=int(h*.72)
     d.rectangle((0,0,w,horizon),fill='#E6EDF3' if kind in ('office','meeting') else '#F5EFE3')
@@ -229,26 +256,36 @@ def scaled_actor(role,mood,pose,tick,height,from_pose=None,blend=1.):
     return actor(role,mood,pose,tick,height,from_pose,blend)
 
 @lru_cache(maxsize=32)
-def cached_prop(kind,text,w,h):
-    return prop_card(kind,text,w,h,font)
+def cached_prop(kind,text,w,h,mode="card"):
+    return prop_card(kind,text,w,h,font,mode)
 
 def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
     w,h=FRAMES[frame];_,top,_,bottom=bounds(w,h);sh=bottom-top
     im=Image.new('RGB',(w,h),'#FAF8F2')
-    stage=background(scene.get('background','office'),w,sh).copy().convert('RGBA')
+    bg=scene.get('background','office');prev=bg;bg_at=-1.
+    for event in scene.get('background_events',[]):
+        if t>=event.get('at',0):prev=bg;bg=event['background'];bg_at=event.get('at',0)
+    stage=background(bg,w,sh).copy()
+    if prev!=bg and t-bg_at<.35:stage=Image.blend(background(prev,w,sh),stage,smoothstep((t-bg_at)/.35))
+    stage=stage.convert('RGBA')
     tick=round(t*MOTION_FPS);d=ImageDraw.Draw(stage)
     for a in sorted(scene.get('actors',[]),key=lambda a:a.get('z',0)):
         enter=a.get('enter',0)
         if t<enter:continue
         role=a.get('role','minh');mood=a.get('mood','neutral');pose=a.get('pose','idle')
         xnorm=a.get('x',.5);hn=a.get('height',.72)
-        from_pose=None;blend=1.
+        from_pose=None;blend=1.; facing=a.get('facing','right'); walk_start=enter if pose=='walk' else None; walk_distance=0.
         for event in a.get('events',[]):
             if t>=event.get('at',0):
                 mood=event.get('mood',mood)
                 next_pose=event.get('pose',pose)
                 if next_pose!=pose:
-                    from_pose=pose;pose=next_pose;blend=smoothstep((t-event.get('at',0))/.38)
+                    at=event.get('at',0)
+                    if pose=='walk' and walk_start is not None:
+                        walk_distance+=a.get('travel',.06)*min(1,max(0,at-walk_start)/2);walk_start=None
+                    if next_pose=='walk':walk_start=at
+                    from_pose=pose;pose=next_pose;blend=smoothstep((t-at)/.38)
+                facing=event.get('facing',facing)
                 f=ease((t-event.get('at',0))/.45)
                 xnorm+=(event.get('x',xnorm)-xnorm)*f
                 hn+=(event.get('height',hn)-hn)*f
@@ -261,8 +298,10 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
         else:
             height=min(height,int(w*.45*620/360))
             art=scaled_actor(role,mood,pose,tick,height,from_pose,blend)
-        aw=art.width;x=int(w*xnorm)
-        if pose=='walk':x+=int(w*a.get('travel',.06)*min(1,elapsed/2))
+        if facing=='left':art=ImageOps.mirror(art)
+        aw=art.width
+        if walk_start is not None:walk_distance+=a.get('travel',.06)*min(1,max(0,t-walk_start)/2)
+        x=int(w*(xnorm+walk_distance))
         x=max(aw//2+8,min(w-aw//2-8,x))
         y=min(sh-13,max(height+5,int(h*a.get('y',.82))-top))
         f=ease(elapsed/.36);dy=round((1-f)*sh*.06+math.sin(t*3)*2)
@@ -271,14 +310,16 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
         d.ellipse((x-aw*.21,y-7,x+aw*.21,y+8),fill=(161,151,142,255))
         stage.alpha_composite(art,(x-aw//2,y-height+dy))
     # Show a different illustrated object at each semantic beat.
-    active=[b for b in scene.get('beats',[]) if t>=b.get('at',0)]
-    if active:
-        b=active[-1];age=t-b.get('at',0)
+    active={}
+    for b in scene.get('beats',[]):
+        if t>=b.get('at',0):active[b.get('track','main')]=b
+    for b in active.values():
+        age=t-b.get('at',0)
         if age<=b.get('hold',5):
-            f=ease(age/.36);cw=int(min(w*.30,sh*.49));ch=int(cw*.86)
+            f=ease(age/.36);cw=int(min(w*b.get('width',.30),sh*.65));ch=int(cw*.86)
             x=int(w*b.get('x',.78)-cw/2);y=int(sh*b.get('y',.48)-ch/2+sh*.05*(1-f))
             x=max(6,min(w-cw-6,x));y=max(6,min(sh-ch-6,y))
-            card=cached_prop(b['prop'],b.get('text',''),cw,ch)
+            card=cached_prop(b['prop'],b.get('text',''),cw,ch,b.get('mode','card'))
             if f<1:
                 card=card.copy();card.putalpha(card.getchannel('A').point(lambda v:round(v*f)))
             stage.alpha_composite(card,(x,y))
@@ -318,6 +359,9 @@ def validate(board):
         if not isinstance(s.get('voice_text'),str) or not 1<=len(s['voice_text'])<=600:raise ValueError('Invalid narration')
         if s.get('camera','static') not in ('static','push','pull','pan_left','pan_right'):raise ValueError('Invalid camera')
         if s.get('background','office') not in BACKGROUNDS:raise ValueError('Invalid background')
+        if not isinstance(s.get('background_events',[]),list) or len(s.get('background_events',[]))>12:raise ValueError('Invalid background events')
+        for e in s.get('background_events',[]):
+            if e.get('background') not in BACKGROUNDS or (not e.get('cue') and (not isinstance(e.get('at'),(int,float)) or not 0<=e['at']<=60)):raise ValueError('Invalid background event')
         if not 1<=len(s.get('actors',[]))<=5:raise ValueError('1–5 actors per scene')
         for k in ('label','title'):
             if not isinstance(s.get(k,''),str) or len(s.get(k,''))>120:raise ValueError('Invalid text')
@@ -325,10 +369,12 @@ def validate(board):
             if a.get('role','minh') not in PALETTE or a.get('mood','neutral') not in MOODS or a.get('pose','idle') not in POSES:raise ValueError('Invalid actor preset')
             for key,lo,hi in [('x',0.05,.95),('y',.4,.94),('height',.15,.80),('enter',0,30),('travel',-.25,.25)]:
                 if key in a and (not isinstance(a[key],(int,float)) or not lo<=a[key]<=hi):raise ValueError('Invalid '+key)
+            if a.get('facing','right') not in ('left','right'):raise ValueError('Invalid facing')
             if len(a.get('events',[]))>20:raise ValueError('Too many events')
             for e in a.get('events',[]):
                 if not e.get('cue') and (not isinstance(e.get('at'),(int,float)) or not 0<=e['at']<=60):raise ValueError('Invalid event time')
                 if 'mood' in e and e['mood'] not in MOODS or 'pose' in e and e['pose'] not in POSES:raise ValueError('Invalid event preset')
+                if e.get('facing','right') not in ('left','right'):raise ValueError('Invalid event facing')
                 for key,lo,hi in [('x',.05,.95),('height',.15,.80)]:
                     if key in e and (not isinstance(e[key],(int,float)) or not lo<=e[key]<=hi):raise ValueError('Invalid event '+key)
         if not isinstance(s.get('beats',[]),list) or len(s.get('beats',[]))>30:raise ValueError('Invalid beats')
@@ -336,6 +382,9 @@ def validate(board):
         for b in s.get('beats',[]):
             if b.get('prop') not in PROPS or not isinstance(b.get('text',''),str) or len(b.get('text',''))>60:raise ValueError('Invalid beat')
             if not b.get('cue') and (not isinstance(b.get('at'),(int,float)) or not 0<=b['at']<=60):raise ValueError('Invalid beat time')
+            if b.get('mode','card') not in ('card','object'):raise ValueError('Invalid beat mode')
+            if not isinstance(b.get('track','main'),str) or len(b.get('track','main'))>40:raise ValueError('Invalid beat track')
+            if not .08<=b.get('width',.30)<=.45:raise ValueError('Invalid beat width')
             for key in ('x','y'):
                 if key in b and not .05<=b[key]<=.95:raise ValueError('Invalid beat position')
     return board

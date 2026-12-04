@@ -1,0 +1,397 @@
+{
+  "fps": 60,
+  "frame": "16:9",
+  "scenes": [
+    {
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Bẫy việc nhẹ lương cao",
+      "background": "bedroom",
+      "camera": "static",
+      "voice_text": "Lan đang tìm việc trên mạng. Cô thấy một tin tuyển dụng hứa lương cao, không cần kinh nghiệm, bao ăn ở và đi làm ngay.",
+      "actors": [
+        {
+          "role": "lan",
+          "mood": "neutral",
+          "pose": "phone",
+          "x": 0.29,
+          "height": 0.72,
+          "events": [
+            {
+              "cue": "tìm việc",
+              "pose": "phone",
+              "mood": "thinking"
+            },
+            {
+              "cue": "lương cao",
+              "pose": "talk",
+              "mood": "happy"
+            },
+            {
+              "cue": "không cần kinh nghiệm",
+              "pose": "think",
+              "mood": "thinking"
+            },
+            {
+              "cue": "đi làm ngay",
+              "pose": "phone",
+              "mood": "happy"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "tuyển dụng",
+          "prop": "chat",
+          "text": "Tin tuyển dụng",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "lương cao",
+          "prop": "money",
+          "text": "Lương cao",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "không cần kinh nghiệm",
+          "prop": "check",
+          "text": "Không cần kinh nghiệm",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        }
+      ],
+      "keywords": [
+        "tuyển dụng",
+        "lương cao",
+        "không cần kinh nghiệm"
+      ]
+    },
+    {
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Những dấu hiệu bị bỏ qua",
+      "background": "recruitment",
+      "camera": "static",
+      "voice_text": "Người tuyển dụng thúc ép Lan đi nhanh, không có hợp đồng rõ ràng. Dù còn nghi ngờ, Lan vẫn tin lời giới thiệu.",
+      "actors": [
+        {
+          "role": "recruiter",
+          "mood": "neutral",
+          "pose": "talk",
+          "x": 0.22,
+          "height": 0.66,
+          "events": [
+            {
+              "cue": "thúc ép",
+              "pose": "reach",
+              "mood": "determined"
+            },
+            {
+              "cue": "hợp đồng",
+              "pose": "stop",
+              "mood": "angry"
+            }
+          ]
+        },
+        {
+          "role": "lan",
+          "mood": "thinking",
+          "pose": "think",
+          "x": 0.47,
+          "height": 0.67,
+          "events": [
+            {
+              "cue": "đi nhanh",
+              "pose": "think",
+              "mood": "worried"
+            },
+            {
+              "cue": "hợp đồng",
+              "pose": "receive",
+              "mood": "worried"
+            },
+            {
+              "cue": "vẫn tin",
+              "pose": "idle",
+              "mood": "happy"
+            }
+          ],
+          "facing": "left"
+        }
+      ],
+      "beats": [
+        {
+          "cue": "thúc ép",
+          "prop": "warning",
+          "text": "Thúc ép quyết định",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "hợp đồng",
+          "prop": "contract",
+          "text": "Hợp đồng mập mờ",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "nghi ngờ",
+          "prop": "warning",
+          "text": "Dấu hiệu bất thường",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        }
+      ],
+      "keywords": [
+        "thúc ép",
+        "hợp đồng",
+        "nghi ngờ"
+      ]
+    },
+    {
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Sang Campuchia, mọi thứ thay đổi",
+      "background": "transport",
+      "camera": "pan_right",
+      "voice_text": "Sau khi sang Campuchia, Lan bị giữ giấy tờ, hạn chế liên lạc và ép tham gia lừa đảo trực tuyến. Cô nhận ra mình đã mắc bẫy.",
+      "actors": [
+        {
+          "role": "lan",
+          "mood": "worried",
+          "pose": "walk",
+          "x": 0.28,
+          "height": 0.7,
+          "travel": 0.1,
+          "events": [
+            {
+              "cue": "giữ giấy tờ",
+              "pose": "stop",
+              "mood": "surprised"
+            },
+            {
+              "cue": "hạn chế liên lạc",
+              "pose": "phone",
+              "mood": "sad"
+            },
+            {
+              "cue": "mắc bẫy",
+              "pose": "hands_up",
+              "mood": "worried"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "at": 0,
+          "prop": "suitcase",
+          "text": "Chuyến đi",
+          "x": 0.8,
+          "mode": "object",
+          "width": 0.3,
+          "hold": 4
+        },
+        {
+          "cue": "giấy tờ",
+          "prop": "passport",
+          "text": "Bị giữ giấy tờ",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "liên lạc",
+          "prop": "lock",
+          "text": "Hạn chế liên lạc",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "lừa đảo trực tuyến",
+          "prop": "computer",
+          "text": "Bị cưỡng ép",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        }
+      ],
+      "keywords": [
+        "giấy tờ",
+        "liên lạc",
+        "lừa đảo trực tuyến"
+      ],
+      "background_events": [
+        {
+          "cue": "lừa đảo trực tuyến",
+          "background": "workroom"
+        }
+      ]
+    },
+    {
+      "label": "HƯỚNG XỬ LÝ",
+      "title": "Ưu tiên an toàn và cầu cứu",
+      "background": "support",
+      "camera": "static",
+      "voice_text": "Nếu gặp tình huống tương tự, hãy liên hệ người thân, cơ quan công an hoặc đại diện ngoại giao khi có thể làm vậy một cách an toàn.",
+      "actors": [
+        {
+          "role": "officer",
+          "mood": "determined",
+          "pose": "point",
+          "x": 0.22,
+          "height": 0.66,
+          "events": [
+            {
+              "cue": "liên hệ người thân",
+              "pose": "wave",
+              "mood": "determined"
+            },
+            {
+              "cue": "cơ quan công an",
+              "pose": "point",
+              "mood": "determined"
+            }
+          ]
+        },
+        {
+          "role": "lan",
+          "mood": "worried",
+          "pose": "phone",
+          "x": 0.47,
+          "height": 0.66,
+          "events": [
+            {
+              "cue": "liên hệ người thân",
+              "pose": "phone",
+              "mood": "sad"
+            },
+            {
+              "cue": "an toàn",
+              "pose": "idle",
+              "mood": "determined"
+            }
+          ],
+          "facing": "left"
+        }
+      ],
+      "beats": [
+        {
+          "cue": "liên hệ người thân",
+          "prop": "family",
+          "text": "Liên hệ người thân",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "cơ quan công an",
+          "prop": "shield",
+          "text": "Báo cơ quan chức năng",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "an toàn",
+          "prop": "phone",
+          "text": "Ưu tiên an toàn",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        }
+      ],
+      "keywords": [
+        "liên hệ người thân",
+        "cơ quan công an",
+        "an toàn"
+      ]
+    },
+    {
+      "label": "BÀI HỌC PHÒNG TRÁNH",
+      "title": "Ba nguyên tắc tự bảo vệ mình",
+      "background": "plain",
+      "camera": "push",
+      "voice_text": "Thứ nhất, kiểm chứng công việc và đơn vị tuyển dụng. Thứ hai, không giao giấy tờ cho người lạ. Thứ ba, luôn báo cho gia đình biết lịch trình.",
+      "actors": [
+        {
+          "role": "lan",
+          "mood": "determined",
+          "pose": "talk",
+          "x": 0.28,
+          "height": 0.72,
+          "events": [
+            {
+              "cue": "Thứ nhất",
+              "pose": "point",
+              "mood": "determined"
+            },
+            {
+              "cue": "Thứ hai",
+              "pose": "stop",
+              "mood": "determined"
+            },
+            {
+              "cue": "Thứ ba",
+              "pose": "talk",
+              "mood": "happy"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "kiểm chứng",
+          "prop": "check",
+          "text": "Kiểm chứng công việc",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "giấy tờ",
+          "prop": "id_card",
+          "text": "Giữ giấy tờ cá nhân",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        },
+        {
+          "cue": "gia đình",
+          "prop": "location",
+          "text": "Thông báo lịch trình",
+          "x": 0.79,
+          "hold": 8,
+          "mode": "object",
+          "width": 0.35
+        }
+      ],
+      "keywords": [
+        "kiểm chứng",
+        "giấy tờ",
+        "gia đình"
+      ]
+    }
+  ]
+}

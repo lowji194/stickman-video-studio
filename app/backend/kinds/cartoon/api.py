@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from core import store
 from kinds.handdrawn.engine import SKILL_SCRIPTS
 from cartoon_v3 import compose,validate,encode_scene,safe_asset,PALETTE,MOODS,POSES,BACKGROUNDS,FRAMES
-from cartoon_beats import resolve
+from cartoon_beats import resolve,PROPS
+from cartoon_mux import join_clips
 from ffmpeg_util import ffmpeg_exe
 from . import provider
 import tts
@@ -28,9 +29,11 @@ def clean(board):
 @router.get("/cartoon",response_class=HTMLResponse)
 def studio():return Path(__file__).with_name("studio.html").read_text()
 @router.get("/api/cartoon/catalog")
-def catalog():return {"roles":list(PALETTE),"moods":MOODS,"poses":POSES,"backgrounds":BACKGROUNDS,"frames":FRAMES,"image_model":provider.MODEL,"image_configured":bool(os.environ.get("STICKMAN_IMAGE_API_KEY"))}
+def catalog():return {"roles":list(PALETTE),"moods":MOODS,"poses":POSES,"backgrounds":BACKGROUNDS,"props":PROPS,"frames":FRAMES,"image_model":provider.MODEL,"image_configured":bool(os.environ.get("STICKMAN_IMAGE_API_KEY"))}
 @router.get("/api/cartoon/example")
-def example():return json.loads(EXAMPLE.read_text())
+def example(topic:str="shark-thuy"):
+    if topic not in ("shark-thuy","cambodia-scam","cambodia-v33","online-shopping-v33"):raise HTTPException(404,"Unknown example")
+    return json.loads(EXAMPLE.with_name(topic+".json").read_text())
 @router.get("/api/cartoon/assets")
 def assets():return [{"id":p.stem,"url":"/api/cartoon/assets/"+p.stem} for p in sorted(ASSETS.glob("*.png"))]
 @router.get("/api/cartoon/assets/{asset}")
@@ -73,10 +76,8 @@ def export(board,root,asset_root=ASSETS,progress=None):
         if progress:progress(i,"render")
         p=d/"clip.mp4";encode_scene(s,v,d/"voice.mp3",p,board.get("frame","16:9"),board.get("fps",60),asset_root)
         clips.append(p)
-    manifest=root/"concat.txt";manifest.write_text("\n".join("file '"+str(p.resolve())+"'" for p in clips))
-    out=root/"video.mp4"
-    subprocess.run([ffmpeg_exe(),"-y","-v","error","-f","concat","-safe","0","-i",str(manifest),"-c","copy","-movflags","+faststart",str(out)],check=True)
-    return out
+    return join_clips(clips,root/"video.mp4",board.get("fps",60))
+
 @router.post("/api/cartoon/render")
 def render(board:dict):
     b=clean(board)
