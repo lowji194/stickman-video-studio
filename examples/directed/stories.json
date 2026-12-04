@@ -1,0 +1,322 @@
+{
+  "cambodia": {
+    "title": "Cái giá của một lời hứa",
+    "scenes": [
+      {
+        "phase": "hook",
+        "set": "bedroom",
+        "shot": "story",
+        "actors": [
+          [
+            "lan",
+            "phone",
+            "worried",
+            540,
+            1370,
+            1010
+          ]
+        ],
+        "voice_text": "Lan vừa mất việc. Tối ấy, nhìn mẹ đếm từng tờ tiền để trả tiền nhà, cô chỉ muốn tìm một công việc đủ sống. Đúng lúc đó, điện thoại sáng lên.",
+        "cue": "điện thoại",
+        "prop": "chat",
+        "headline": "Một tin nhắn lúc nửa đêm",
+        "rows": [
+          "Có việc làm ở Campuchia",
+          "Bao ăn ở, không cần kinh nghiệm"
+        ]
+      },
+      {
+        "phase": "setup",
+        "set": "recruitment",
+        "shot": "dialogue",
+        "actors": [
+          [
+            "recruiter",
+            "talk",
+            "neutral",
+            260,
+            1330,
+            860
+          ],
+          [
+            "lan",
+            "document",
+            "thinking",
+            770,
+            1340,
+            860
+          ]
+        ],
+        "voice_text": "Người môi giới nói thu nhập rất hấp dẫn. Lan hỏi về hợp đồng, nhưng chỉ nhận được lời hứa rằng mọi thứ đã có người lo. Cô quyết định đi vì nghĩ mình sẽ sớm gửi tiền về cho mẹ.",
+        "cue": "hợp đồng",
+        "prop": "contract",
+        "headline": "Hợp đồng đâu?",
+        "rows": [
+          "Chưa có hợp đồng rõ ràng",
+          "Chưa kiểm chứng nơi làm việc"
+        ]
+      },
+      {
+        "phase": "escalation",
+        "set": "transport",
+        "shot": "travel",
+        "actors": [
+          [
+            "lan",
+            "walk",
+            "neutral",
+            325,
+            1350,
+            780
+          ]
+        ],
+        "voice_text": "Chuyến xe đưa Lan đến một nơi hoàn toàn xa lạ. Khi tới nơi, cô bị giữ hộ chiếu và không còn được tự do rời đi. Lúc ấy, Lan mới hiểu lời hứa ban đầu không có giá trị.",
+        "cue": "hộ chiếu",
+        "prop": "passport",
+        "headline": "Hộ chiếu bị giữ",
+        "reaction": {
+          "actor": 0,
+          "mood": "worried",
+          "pose": "think",
+          "dx": 155
+        }
+      },
+      {
+        "phase": "consequence",
+        "set": "workroom",
+        "shot": "pressure",
+        "actors": [
+          [
+            "lan",
+            "type",
+            "sad",
+            490,
+            1335,
+            1020
+          ],
+          [
+            "recruiter",
+            "point",
+            "angry",
+            850,
+            1370,
+            750
+          ]
+        ],
+        "voice_text": "Thay vì công việc văn phòng như tưởng tượng, Lan bị ép làm việc trước máy tính để lừa người khác. Cô sợ hãi, không biết bao giờ mới có thể về nhà. Mẹ cô cũng bắt đầu lo lắng.",
+        "cue": "máy tính",
+        "prop": "computer",
+        "headline": "Bị cưỡng ép làm việc"
+      },
+      {
+        "phase": "resolution",
+        "set": "support",
+        "shot": "dialogue",
+        "actors": [
+          [
+            "mother",
+            "phone",
+            "worried",
+            290,
+            1360,
+            900
+          ],
+          [
+            "officer",
+            "talk",
+            "determined",
+            790,
+            1360,
+            920
+          ]
+        ],
+        "voice_text": "Khi nhận ra con gặp nguy hiểm, mẹ Lan lưu lại thông tin liên hệ và báo cơ quan chức năng. Trong câu chuyện giả định này, Lan được hỗ trợ trở về. Nhưng không phải ai cũng có được kết cục may mắn ấy.",
+        "cue": "trở về",
+        "prop": "family",
+        "headline": "Tìm hỗ trợ chính thức"
+      },
+      {
+        "phase": "lesson",
+        "set": "ending",
+        "shot": "warning",
+        "actors": [
+          [
+            "lan",
+            "talk",
+            "determined",
+            540,
+            1020,
+            720
+          ]
+        ],
+        "voice_text": "Một công việc tử tế không cần bạn đánh đổi quyền tự do. Hãy kiểm chứng doanh nghiệp và hợp đồng, báo lịch trình cho người thân. Nếu gặp nguy hiểm, tìm sự hỗ trợ khi có thể làm vậy an toàn. Đừng để lời hứa đổi đời biến thành cái bẫy.",
+        "cue": "kiểm chứng",
+        "prop": "shield",
+        "headline": "Đừng đánh đổi tự do",
+        "rows": [
+          "Kiểm chứng công việc",
+          "Báo lịch trình cho gia đình",
+          "Cầu cứu khi an toàn"
+        ]
+      }
+    ]
+  },
+  "parcel": {
+    "title": "Kiện hàng không ai đặt",
+    "scenes": [
+      {
+        "phase": "hook",
+        "set": "doorway",
+        "shot": "arrival",
+        "actors": [
+          [
+            "minh",
+            "phone",
+            "surprised",
+            300,
+            1370,
+            920
+          ],
+          [
+            "worker",
+            "carry",
+            "neutral",
+            810,
+            1370,
+            860
+          ]
+        ],
+        "voice_text": "Một buổi sáng, Minh nghe tiếng gõ cửa. Người giao hàng đưa anh một kiện hàng ghi đúng tên và địa chỉ. Minh ngạc nhiên, vì anh chẳng nhớ mình đã mua gì.",
+        "cue": "kiện hàng",
+        "prop": "parcel",
+        "headline": "Đơn hàng lạ"
+      },
+      {
+        "phase": "setup",
+        "set": "doorway",
+        "shot": "dialogue",
+        "actors": [
+          [
+            "minh",
+            "document",
+            "thinking",
+            290,
+            1370,
+            900
+          ],
+          [
+            "worker",
+            "carry",
+            "neutral",
+            800,
+            1370,
+            880
+          ]
+        ],
+        "voice_text": "Đây là đơn thu tiền khi nhận. Số tiền không lớn, nên Minh suýt mở ví thanh toán cho xong. Nhưng anh chợt nhớ mình chưa hề thấy thông báo về đơn hàng này.",
+        "cue": "thu tiền",
+        "prop": "receipt",
+        "headline": "Đơn COD",
+        "rows": [
+          "Tên và địa chỉ: trùng khớp",
+          "Thu tiền khi nhận",
+          "Không rõ đơn mua"
+        ]
+      },
+      {
+        "phase": "escalation",
+        "set": "living",
+        "shot": "insert",
+        "actors": [
+          [
+            "minh",
+            "phone",
+            "worried",
+            540,
+            1370,
+            1000
+          ]
+        ],
+        "voice_text": "Vừa lúc đó, một tin nhắn lạ yêu cầu Minh thanh toán qua đường dẫn. Thay vì bấm vào, anh tự mở ứng dụng mua sắm để xem lịch sử đơn hàng.",
+        "cue": "tin nhắn",
+        "prop": "chat",
+        "headline": "Tin nhắn đáng ngờ",
+        "rows": [
+          "Yêu cầu thanh toán",
+          "Đường dẫn không rõ nguồn",
+          "Không mở liên kết lạ"
+        ]
+      },
+      {
+        "phase": "consequence",
+        "set": "living",
+        "shot": "reaction",
+        "actors": [
+          [
+            "minh",
+            "think",
+            "surprised",
+            530,
+            1540,
+            1490
+          ]
+        ],
+        "voice_text": "Không có đơn nào trùng khớp. Minh nhận ra rằng một người biết tên và địa chỉ của mình chưa chắc là người bán thật. Nếu vội vàng, anh có thể mất tiền, thậm chí lộ thông tin tài khoản.",
+        "cue": "mất tiền",
+        "prop": "bank_card",
+        "headline": "Thông tin đúng ≠ đơn hàng thật"
+      },
+      {
+        "phase": "resolution",
+        "set": "doorway",
+        "shot": "dialogue",
+        "actors": [
+          [
+            "minh",
+            "stop",
+            "determined",
+            285,
+            1360,
+            900
+          ],
+          [
+            "worker",
+            "carry",
+            "neutral",
+            790,
+            1360,
+            870
+          ]
+        ],
+        "voice_text": "Minh từ chối nhận kiện hàng. Anh kiểm tra với đơn vị vận chuyển qua kênh chính thức, lưu lại tin nhắn và báo cáo nội dung đáng ngờ. Nhờ dừng lại đúng lúc, anh không mất tiền.",
+        "cue": "từ chối",
+        "prop": "check",
+        "headline": "Dừng lại để kiểm tra"
+      },
+      {
+        "phase": "lesson",
+        "set": "ending",
+        "shot": "warning",
+        "actors": [
+          [
+            "minh",
+            "talk",
+            "determined",
+            540,
+            1020,
+            720
+          ]
+        ],
+        "voice_text": "Bài học không phải là nghi ngờ mọi người giao hàng. Hãy đối chiếu đơn trong ứng dụng, không bấm đường dẫn lạ và không chia sẻ mã xác thực. Khi một yêu cầu thanh toán khiến bạn bất ngờ, hãy kiểm chứng trước khi trả tiền.",
+        "cue": "đối chiếu",
+        "prop": "shield",
+        "headline": "Kiểm chứng trước khi trả tiền",
+        "rows": [
+          "Đối chiếu đơn hàng",
+          "Không mở đường dẫn lạ",
+          "Không chia sẻ mã xác thực"
+        ]
+      }
+    ]
+  }
+}
