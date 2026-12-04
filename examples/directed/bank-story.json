@@ -1,0 +1,154 @@
+{
+  "title": "Một cuộc gọi suýt lấy hết tiền dành dụm",
+  "scenes": [
+    {
+      "phase": "hook",
+      "set": "street_cafe",
+      "shot": "story",
+      "actors": [
+        [
+          "minh",
+          "phone",
+          "neutral",
+          510,
+          1380,
+          990
+        ]
+      ],
+      "voice_text": "Minh đang nghỉ trưa thì điện thoại reo. Người gọi tự xưng là nhân viên ngân hàng, nói tài khoản của anh có dấu hiệu bất thường. Minh lập tức lo lắng.",
+      "cue": "điện thoại reo",
+      "prop": "phone",
+      "headline": "Cuộc gọi bất ngờ",
+      "reaction": {
+        "actor": 0,
+        "pose": "phone",
+        "mood": "worried"
+      }
+    },
+    {
+      "phase": "setup",
+      "set": "street_cafe",
+      "shot": "insert",
+      "actors": [
+        [
+          "minh",
+          "phone",
+          "worried",
+          510,
+          1380,
+          990
+        ]
+      ],
+      "voice_text": "Khoản tiền dành dụm mấy tháng vẫn nằm trong tài khoản. Khi người lạ yêu cầu cung cấp mã xác thực, Minh suýt làm theo vì sợ mất tiền.",
+      "cue": "mã xác thực",
+      "prop": "lock",
+      "headline": "Yêu cầu đáng ngờ",
+      "rows": [
+        "Người gọi chưa được xác minh",
+        "Yêu cầu mã xác thực",
+        "Gây áp lực phải làm ngay"
+      ],
+      "presentation": "phone"
+    },
+    {
+      "phase": "escalation",
+      "set": "street_cafe",
+      "shot": "reaction",
+      "actors": [
+        [
+          "minh",
+          "think",
+          "surprised",
+          510,
+          1380,
+          1300
+        ]
+      ],
+      "voice_text": "Nhưng nhìn dòng cảnh báo không chia sẻ mã xác thực trên điện thoại, anh chợt khựng lại. Tại sao một nhân viên ngân hàng lại yêu cầu mình tiết lộ thông tin đó?",
+      "cue": "không chia sẻ",
+      "prop": "phone",
+      "headline": "Không chia sẻ mã xác thực",
+      "presentation": "phone",
+      "rows": [
+        "Không cung cấp mã xác thực",
+        "Chỉ xác minh qua kênh chính thức"
+      ]
+    },
+    {
+      "phase": "consequence",
+      "set": "street_cafe",
+      "shot": "story",
+      "actors": [
+        [
+          "minh",
+          "stop",
+          "determined",
+          510,
+          1380,
+          990
+        ]
+      ],
+      "voice_text": "Minh ngắt máy. Anh không mở liên kết được gửi đến, cũng không chuyển tiền. Anh tìm số tổng đài chính thức ngay trong ứng dụng ngân hàng của mình.",
+      "cue": "ngắt máy",
+      "prop": "check",
+      "headline": "Dừng cuộc gọi để kiểm chứng"
+    },
+    {
+      "phase": "resolution",
+      "set": "bank",
+      "shot": "dialogue",
+      "actors": [
+        [
+          "minh",
+          "talk",
+          "worried",
+          275,
+          1380,
+          860
+        ],
+        [
+          "bank_staff",
+          "document",
+          "neutral",
+          775,
+          1380,
+          880
+        ]
+      ],
+      "voice_text": "Qua kênh chính thức, Minh kiểm tra lại tài khoản và xác nhận cuộc gọi đáng ngờ. Khoản tiền vẫn an toàn. Lúc ấy anh mới thở phào nhẹ nhõm.",
+      "cue": "an toàn",
+      "prop": "shield",
+      "headline": "Kiểm tra qua kênh chính thức",
+      "reaction": {
+        "actor": 0,
+        "pose": "idle",
+        "mood": "happy"
+      }
+    },
+    {
+      "phase": "lesson",
+      "set": "ending",
+      "shot": "warning",
+      "actors": [
+        [
+          "minh",
+          "talk",
+          "determined",
+          540,
+          1020,
+          720
+        ]
+      ],
+      "voice_text": "Hãy nhớ, người biết thông tin của bạn chưa chắc là người đáng tin. Không chia sẻ mã xác thực, mật khẩu hay chuyển tiền theo yêu cầu của người lạ. Khi bị thúc ép, hãy dừng lại và tự liên hệ ngân hàng qua kênh chính thức.",
+      "cue": "Không chia sẻ",
+      "prop": "shield",
+      "headline": "Dừng lại trước khi quá muộn",
+      "rows": [
+        "Không cung cấp mã xác thực",
+        "Không chuyển tiền theo cuộc gọi lạ",
+        "Tự xác minh qua kênh chính thức"
+      ],
+      "subtitle_style": "outline"
+    }
+  ]
+}

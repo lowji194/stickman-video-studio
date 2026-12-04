@@ -341,11 +341,12 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
         x=max(aw//2+8,min(w-aw//2-8,x))
         y=min(sh-13,max(height+5,int(h*a.get('y',.82))-top))
         if placement:y=min(sh-8,max(height+3,int(sh*placement[2])))
-        f=ease(elapsed/.36);dy=round((1-f)*sh*.06+math.sin(t*3)*2)
+        f=ease(elapsed/.36)
+        # Ground the visible shoes rather than the padded sprite canvas.
+        foot=art.getbbox()[3] if not closeup and art.getbbox() else art.height
         if f<1:
             art=art.copy();art.putalpha(art.getchannel('A').point(lambda v:round(v*f)))
-        if not closeup:d.ellipse((x-aw*.21,y-7,x+aw*.21,y+8),fill=(161,151,142,255))
-        stage.alpha_composite(art,(x-aw//2,y-height+dy))
+        stage.alpha_composite(art,(x-aw//2,y-foot))
     # Show a different illustrated object at each semantic beat.
     active={}
     for b in scene.get('beats',[]):

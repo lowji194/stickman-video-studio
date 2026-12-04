@@ -56,7 +56,7 @@ def monitor(d,x,y,w,h):
     rect(d,(x+w*.45,y+h,x+w*.55,y+h+45),'#43586A');rr(d,(x+w*.24,y+h+43,x+w*.76,y+h+55),6,'#43586A')
 @lru_cache(maxsize=12)
 def scenery(name):
-    palettes={'bedroom':('#D1C1B4','#BA9E87'),'recruitment':('#DCE0D9','#B9AC97'),'transport':('#A8CED9','#778A92'),'workroom':('#8198A7','#596F7D'),'support':('#DFE5E0','#AFBEB4'),'doorway':('#ECDDC5','#BB9E82'),'living':('#E4D8C8','#C4AA91'),'ending':('#233E4B','#233E4B')}
+    palettes={'bedroom':('#D1C1B4','#BA9E87'),'recruitment':('#DCE0D9','#B9AC97'),'transport':('#A8CED9','#778A92'),'workroom':('#8198A7','#596F7D'),'support':('#DFE5E0','#AFBEB4'),'doorway':('#ECDDC5','#BB9E82'),'living':('#E4D8C8','#C4AA91'),'bank':('#D5E2E7','#A8B9C0'),'street_cafe':('#E9D9C3','#BCAB95'),'ending':('#233E4B','#233E4B')}
     wall,floor=palettes[name];im=Image.new('RGB',(W,H),wall);d=ImageDraw.Draw(im)
     # compositional shading, architectural depth and a different anchor for each setting
     if name=='ending':
@@ -120,6 +120,27 @@ def scenery(name):
         rr(d,(285,1160,660,1250),16,'#9D8170')
         for i in range(8):line(d,[(305+i*44,1175),(305+i*44,1235)],'#B49C86',3)
         plant(d,950,1130,.85)
+    elif name=='bank':
+        rect(d,(0,0,W,245),'#35546D')
+        d.text((540,145),'NGÂN HÀNG',font=font(57,True),fill='#F8FAFC',anchor='mm')
+        for x in (80,570):
+            rr(d,(x,330,x+420,940),20,'#E3F1F3','#98AEB9',6)
+            rect(d,(x+10,730,x+410,940),'#D0DEE4')
+            rr(d,(x+140,365,x+280,430),10,'#4F718B')
+            d.text((x+210,395),'QUẦY',font=font(28,True),fill='white',anchor='mm')
+            monitor(d,x+40,535,215,150)
+        rr(d,(30,940,1050,1100),18,'#C1D0D8','#8CA0AE',5)
+        rect(d,(30,1010,1050,1100),'#A9BCC8')
+        plant(d,970,1160,.7)
+    elif name=='street_cafe':
+        rect(d,(0,0,W,270),'#80695C')
+        for x in range(0,1080,180):rect(d,(x,190,x+92,270),'#E2BA87')
+        window(d,65,340,960,420)
+        rr(d,(75,875,1000,1080),18,'#B68F6A','#826B55',5)
+        for x in (120,410,700):
+            rr(d,(x,805,x+115,885),10,'#F1E6D6','#B9AD9D')
+            ell(d,(x+80,819,x+141,867),'#DFE4E0','#A39F94')
+        plant(d,970,1160,.9)
     elif name=='living':
         window(d,650,270,350,470)
         rr(d,(75,785,840,1130),50,'#8DAEA5','#6C9187',5)
@@ -175,10 +196,29 @@ def draw_actor(im,spec,t,duration,i):
     if pose=='walk':x+=int(155*ease(t/3.8))
     x+=int(18*(1-f))*(-1 if i==0 else 1)
     if role=='lan' and pose=='type':y-=45
-    yy=int(y-a.height+math.sin(t*2.5)*2)
-    d=ImageDraw.Draw(im)
-    if height<1250:ell(d,(x-a.width*.30,y-14,x+a.width*.30,y+15),'#817F78')
+    foot=a.getbbox()[3] if height<1250 and a.getbbox() else a.height
+    yy=int(y-foot)
     im.alpha_composite(a,(int(x-a.width/2),yy))
+@lru_cache(maxsize=24)
+def phone_insert(heading,rows):
+    card=Image.new('RGBA',(730,1110));d=ImageDraw.Draw(card)
+    rr(d,(5,5,725,1105),66,'#243440','#14232D',5)
+    rr(d,(30,30,700,1080),48,'#F4F7F8')
+    rr(d,(276,47,455,62),8,'#394F5C')
+    d.text((75,100),'ĐIỆN THOẠI',font=font(30,True),fill='#4F687B')
+    line(d,[(75,150),(655,150)],'#D2DEE2',3)
+    rr(d,(70,190,660,348),25,'#DCE7EA')
+    f,lines=wrapped(d,heading,530,48)
+    for i,l in enumerate(lines):d.text((365,220+i*56),l,font=f,fill=INK,anchor='mt')
+    for i,row in enumerate(rows[:3]):
+        y=380+i*170
+        rr(d,(70,y,660,y+146),22,'#FFFFFF','#B7C8CF',2)
+        f,lines=wrapped(d,row,500,40)
+        for j,l in enumerate(lines):d.text((365,y+73-(len(lines)-1)*24+j*48),l,font=f,fill=INK,anchor='mm')
+    d.text((365,985),'MINH HỌA',font=font(28,True),fill='#687D88',anchor='mm')
+    rr(d,(270,1046,460,1056),5,'#637A84')
+    return card
+
 def panel(im,scene,t,cue,kind):
     age=t-cue
     if age<0:return
@@ -187,7 +227,10 @@ def panel(im,scene,t,cue,kind):
         # Dedicated close-up card: large text and separate surface, not a floating icon.
         card=cached_panel(scene['prop'],title_text,tuple(scene['rows']),900,620)
     else:card=cached_prop(scene['prop'],title_text,840,510,'card')
-    if kind=='warning':
+    if kind=='insert' and scene.get('presentation')=='phone':
+        card=phone_insert(title_text,tuple(scene.get('rows',[])))
+        x,y=175,235
+    elif kind=='warning':
         card=cached_panel(scene['prop'],title_text,tuple(scene['rows']),900,470)
         x,y=65,950
     elif kind=='insert':

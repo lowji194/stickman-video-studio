@@ -28,10 +28,10 @@ import re
 import threading
 import tempfile
 
-from . import azure, edge, elevenlabs, fpt, google, openai_tts, pronounce
+from . import azure, edge, elevenlabs, fpt, google, openai_tts, pronounce, saydi
 from .common import TTSError, tighten
 
-_MODULES = [edge, azure, elevenlabs, google, openai_tts, fpt]
+_MODULES = [edge, azure, elevenlabs, google, openai_tts, fpt, saydi]
 _BY_ID = {m.META["id"]: m for m in _MODULES}
 # số câu đọc cùng lúc tối đa của nhà cung cấp có giới hạn (MAX_CONCURRENCY), dùng chung cho cả app
 _SLOTS = {m.META["id"]: threading.BoundedSemaphore(m.MAX_CONCURRENCY) for m in _MODULES
