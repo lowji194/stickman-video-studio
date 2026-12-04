@@ -29,6 +29,8 @@ app = FastAPI(title="Video vẽ tay")
 app.include_router(core_api.router)
 app.include_router(sfx_store.router)
 app.include_router(script.router)
+from kinds.cartoon.api import router as cartoon_router
+app.include_router(cartoon_router)
 for _kind in kinds.KINDS.values():
     app.include_router(_kind["router"])
 

@@ -115,3 +115,7 @@ npm run build    # build vào frontend/dist (app dùng bản này)
 ## Giấy phép
 
 Mã nguồn phát hành theo [MIT](LICENSE). Thư viện, font và mã bên thứ ba giữ giấy phép riêng, xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Cartoon Storytelling V3
+
+[Template guide](CARTOON-V3.md) · [Demo MP4](examples/cartoon/shark-thuy-demo.mp4) · [Preview](examples/cartoon/preview.png). Open `/cartoon` in the local Studio.

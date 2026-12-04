@@ -1,0 +1,9 @@
+{
+ "frame":"16:9",
+ "scenes":[
+ {"label":"TÌNH HUỐNG GIẢ ĐỊNH","title":"Khi danh tiếng tạo niềm tin","background":"home","camera":"static","voice_text":"Đây là Minh, một nhân viên văn phòng. Anh muốn tiền tiết kiệm sinh lời, và dễ bị thuyết phục bởi một thương hiệu nổi tiếng.","actors":[{"role":"minh","mood":"happy","pose":"phone","x":0.48,"height":0.74,"events":[{"at":3,"mood":"thinking","pose":"think"}]}]},
+ {"label":"TÌNH HUỐNG GIẢ ĐỊNH","title":"Đừng bỏ qua hợp đồng","background":"meeting","camera":"static","voice_text":"Minh nghe lời giới thiệu về một cơ hội đầu tư. Nhưng anh chưa kiểm tra quyền sở hữu, điều khoản hợp đồng và nguồn tiền trả lợi nhuận.","actors":[{"role":"minh","mood":"thinking","pose":"document","x":0.33,"height":0.71},{"role":"advisor","mood":"neutral","pose":"talk","x":0.69,"height":0.71}]},
+ {"label":"THÔNG TIN ĐÃ CÔNG BỐ · 2026","title":"Vụ án Egroup và Egame","background":"office","camera":"static","voice_text":"Trong thông báo ngày ba tháng hai năm hai nghìn không trăm hai mươi sáu, Bộ Công an đề cập các hợp đồng hợp tác chiến lược và mua cổ phần khống trong vụ án Egroup, Egame.","actors":[{"role":"advisor","mood":"determined","pose":"point","x":0.30,"height":0.72},{"role":"lan","mood":"worried","pose":"document","x":0.69,"height":0.70}]},
+ {"label":"BÀI HỌC PHÒNG TRÁNH","title":"Kiểm chứng trước khi xuống tiền","background":"home","camera":"static","voice_text":"Câu chuyện của Minh là tình huống minh họa. Bài học là kiểm tra pháp lý, đọc kỹ điều khoản, và không xem danh tiếng như một bảo đảm cho khoản đầu tư.","actors":[{"role":"minh","mood":"determined","pose":"talk","x":0.32,"height":0.72},{"role":"lan","mood":"neutral","pose":"document","x":0.69,"height":0.70}]}
+ ]
+}

@@ -33,6 +33,9 @@ export function NewVideoPage({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6 pb-12 pt-6 max-md:px-4">
+        <a href="/cartoon" className="flex items-center justify-between gap-4 rounded-lg border border-line bg-panel p-5 hover:border-line-strong">
+          <div><h2 className="font-semibold">Cartoon Storytelling V3</h2><p className="mt-1 text-sm text-fg-2">Nhân vật có trang phục, chuyển động tách lớp và thư viện hình ảnh GPT.</p></div><ArrowRight className="size-5 shrink-0" />
+        </a>
         <Composer
           key={kind.id}
           config={config}

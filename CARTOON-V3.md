@@ -1,0 +1,18 @@
+# Cartoon Storytelling V3
+
+Original human cartoon template with four clothing styles, eight moods, nine poses, independently animated arms, legs and head, keyframed reactions, four camera movements and five backgrounds. The legacy whiteboard engine remains available.
+
+## Run
+Start the existing Studio and open http://127.0.0.1:8765/cartoon, or use the Cartoon V3 card on the home screen. Use the storyboard editor, character controls, preview, asset import and Render video. The studio is designed for local single-user use; a permanent service and public authentication are not installed.
+
+## Image Provider
+Configure the service environment with STICKMAN_IMAGE_BASE_URL (https://gpt.theloi.io.vn/v1), STICKMAN_IMAGE_MODEL (gpt-image-2), and STICKMAN_IMAGE_API_KEY (an authorized gateway credential). Do not store secrets in the repository. The provider uses the image generation endpoint, decodes PNG, removes chroma-green background when appropriate, crops and caches reusable assets. It returns 503 when credentials are missing. Live generation has not been verified. Imported/generated full-body PNG sprites are animated as whole layers, not automatically rigged; the built-in vector characters have procedural articulated limbs.
+
+## Demo and verification
+- examples/cartoon/shark-thuy.json: four-scene storyboard with a clearly labeled fictional opening and a dated official notice concerning Egroup/Egame.
+- examples/cartoon/shark-thuy-demo.mp4: actual render on HeyZalo, 1920x1080, 30 FPS, H.264/AAC, 33.242 seconds, Vietnamese Edge TTS and word-timed captions. Built-in vector art, not GPT Image. No assertion of a current verdict.
+- examples/cartoon/preview.png: renderer preview.
+- Official notice: https://bocongan.gov.vn/bai-viet/thong-bao-de-nghi-bi-hai-va-nguoi-lien-quan-cung-cap-thong-tin-dia-chi-moi-sau-ngay-01-7-2025-doi-voi-vu-an-lua-dao-chiem-doat-tai-san-dua-hoi-lo-nhan-hoi-lo-xay-ra-tai-cong-ty-egroup-va-egame-1770094547
+- Tests: .venv/bin/python -m unittest discover -s tests -v (13 tests passed). Frontend npm build passed. Full HD landscape video export and decoding passed; portrait and 4:5 verified at frame level only.
+
+Remaining: live GPT Image verification, automatic AI sprite segmentation, true lip sync, dedicated scene director, production service, full browser end-to-end QA and visual approval.
