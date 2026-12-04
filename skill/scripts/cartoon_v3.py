@@ -10,6 +10,7 @@ from cartoon_beats import bounds,ease,prop_card,resolve,PROPS
 from overlay import build_captions,draw_captions
 from cartoon_locations import LOCATIONS,location
 from cartoon_story import validate_story,scene_duration
+from cartoon_director import SHOTS,PRESENTATIONS,shot_at,actor_layout,panel_layout
 from cartoon_set_detail import interface_panel,decorate
 
 FONTS=Path(__file__).resolve().parents[1]/'assets/fonts'
@@ -265,16 +266,36 @@ def cached_prop(kind,text,w,h,mode="card"):
 def cached_panel(kind,title,rows,w,h):
     return interface_panel(kind,title,rows,w,h,font)
 def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
-    w,h=FRAMES[frame];_,top,_,bottom=bounds(w,h);sh=bottom-top
+    w,h=FRAMES[frame];_,top,_,bottom=bounds(w,h)
+    adaptive=scene.get('layout_policy')=='adaptive';portrait=h>w
+    if adaptive and portrait:top=round(h*.13);bottom=round(h*.76)
+    sh=bottom-top
+    shot,visible_beats=shot_at(scene,t,portrait) if adaptive else ('legacy',[])
     im=Image.new('RGB',(w,h),'#FAF8F2')
     bg=scene.get('background','office');prev=bg;bg_at=-1.
     for event in scene.get('background_events',[]):
         if t>=event.get('at',0):prev=bg;bg=event['background'];bg_at=event.get('at',0)
-    stage=background(bg,w,sh).copy()
-    if prev!=bg and t-bg_at<.35:stage=Image.blend(background(prev,w,sh),stage,smoothstep((t-bg_at)/.35))
+    def shot_background(name):
+        # Backgrounds are authored in landscape coordinates; crop rather than stretch.
+        if adaptive and portrait:
+            bh=int(sh*.50) if shot=='split' else sh
+            bw=max(w,round(bh*1.75))
+            art=background(name,bw,bh)
+            left=(bw-w)//2
+            art=art.crop((left,0,left+w,bh))
+            if shot=='split':
+                result=Image.new('RGB',(w,sh),'#E6E9E8');result.paste(art,(0,0))
+                ImageDraw.Draw(result).line((0,bh-1,w,bh-1),fill='#AEBABF',width=3)
+                return result
+            return art
+        return background(name,w,sh)
+    stage=shot_background(bg).copy()
+    if prev!=bg and t-bg_at<.35:stage=Image.blend(shot_background(prev),stage,smoothstep((t-bg_at)/.35))
     stage=stage.convert('RGBA')
     tick=round(t*MOTION_FPS);d=ImageDraw.Draw(stage)
-    for a in sorted(scene.get('actors',[]),key=lambda a:a.get('z',0)):
+    visible_actors=sorted([a for a in scene.get('actors',[]) if t>=a.get('enter',0)],key=lambda a:a.get('z',0))
+    for ai,a in enumerate(visible_actors):
+        if adaptive and shot=='detail':continue
         enter=a.get('enter',0)
         if t<enter:continue
         role=a.get('role','minh');mood=a.get('mood','neutral');pose=a.get('pose','idle')
@@ -295,7 +316,9 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
                 xnorm+=(event.get('x',xnorm)-xnorm)*f
                 hn+=(event.get('height',hn)-hn)*f
         elapsed=t-enter
+        placement=actor_layout(shot,ai,len(visible_actors),portrait) if adaptive else None
         height=min(int(sh*.93),int(h*hn))
+        if placement:height=min(int(sh*.93),int(sh*placement[1]))
         if a.get('asset'):
             p=safe_asset(asset_root,a['asset']);art=sprite(str(p),p.stat().st_mtime_ns)
             height=min(height,int(w*.43*art.height/art.width),art.height)
@@ -303,32 +326,44 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
         else:
             height=min(height,int(w*.45*620/360))
             art=scaled_actor(role,mood,pose,tick,height,from_pose,blend)
+        closeup=adaptive and shot=='reaction' and len(visible_actors)==1 and not a.get('asset')
+        if closeup:
+            target=min(int(w*.86*620/360),int(sh*1.8));art=scaled_actor(role,mood,pose,tick,target,from_pose,blend)
+            art=art.crop((0,0,art.width,int(art.height*.56)));height=art.height
         if facing=='left':art=ImageOps.mirror(art)
         aw=art.width
         if walk_start is not None:walk_distance+=a.get('travel',.06)*min(1,max(0,t-walk_start)/2)
-        x=int(w*(xnorm+walk_distance))
+        x=int(w*((placement[0] if placement else xnorm)+walk_distance))
         x=max(aw//2+8,min(w-aw//2-8,x))
         y=min(sh-13,max(height+5,int(h*a.get('y',.82))-top))
+        if placement:y=min(sh-8,max(height+3,int(sh*placement[2])))
         f=ease(elapsed/.36);dy=round((1-f)*sh*.06+math.sin(t*3)*2)
         if f<1:
             art=art.copy();art.putalpha(art.getchannel('A').point(lambda v:round(v*f)))
-        d.ellipse((x-aw*.21,y-7,x+aw*.21,y+8),fill=(161,151,142,255))
+        if not closeup:d.ellipse((x-aw*.21,y-7,x+aw*.21,y+8),fill=(161,151,142,255))
         stage.alpha_composite(art,(x-aw//2,y-height+dy))
     # Show a different illustrated object at each semantic beat.
     active={}
     for b in scene.get('beats',[]):
         if t>=b.get('at',0):active[b.get('track','main')]=b
-    for b in active.values():
+    for bi,b in enumerate(visible_beats if adaptive else active.values()):
         age=t-b.get('at',0)
         if age<=b.get('hold',5):
             f=ease(age/.36);cw=int(min(w*b.get('width',.30),sh*.65));ch=int(cw*.86)
             x=int(w*b.get('x',.78)-cw/2);y=int(sh*b.get('y',.48)-ch/2+sh*.05*(1-f))
             x=max(6,min(w-cw-6,x));y=max(6,min(sh-ch-6,y))
-            card=cached_panel(b['prop'],b.get('text',''),tuple(b['rows']),cw,ch) if b.get('rows') else cached_prop(b['prop'],b.get('text',''),cw,ch,b.get('mode','card'))
+            if adaptive and not (shot=='wide' and b.get('presentation')=='object'):
+                x,y,cw,ch=panel_layout(shot,bi,len(visible_beats),w,sh,portrait)
+            mode=b.get('mode','card')
+            if adaptive:
+                # Floating cutaways get a surface. A scene-integrated asset can explicitly use object.
+                mode='object' if b.get('presentation')=='object' and shot=='wide' else 'card'
+            card=cached_panel(b['prop'],b.get('text',''),tuple(b['rows']),cw,ch) if b.get('rows') else cached_prop(b['prop'],b.get('text',''),cw,ch,mode)
             if f<1:
                 card=card.copy();card.putalpha(card.getchannel('A').point(lambda v:round(v*f)))
             stage.alpha_composite(card,(x,y))
     camera=scene.get('camera','static')
+    if adaptive and shot in ('split','detail'):camera='static'
     if camera in ('push','pull','pan_left','pan_right'):
         f=min(1,t/max(duration,.1));f=f*f*(3-2*f)
         z=1+.05*(1-f if camera=='pull' else f) if camera in ('push','pull') else 1.04
@@ -345,11 +380,15 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
         d.text((x+10,y+5),label,font=f,fill='white')
     if title:
         f=fit_text(d,title,w*.91,int(min(w*.044,h*.052)))
-        d.text((int(w*.045),int(h*.118)),title,font=f,fill='#222D43',anchor='lm')
+        if adaptive and portrait:
+            f=font(int(w*.048),True);lines=wrap(d,title,w*.83,f)
+            if len(lines)>2:f=fit_text(d,title,w*.83,int(w*.045));lines=[title]
+            for j,line in enumerate(lines):d.text((int(w*.045),int(h*.064)+j*int(f.size*1.17)),line,font=f,fill='#222D43')
+        else:d.text((int(w*.045),int(h*.118)),title,font=f,fill='#222D43',anchor='lm')
     d.line((0,top-1,w,top-1),fill='#DBDFE1',width=2)
     d.line((0,bottom,w,bottom),fill='#DBDFE1',width=2)
     if words:
-        draw_captions(d,words,t,1,{'ink':(37,47,63),'accent':(194,75,36),'bg':(250,248,242)},y=int(h*.915),size=int(min(w*.045,h*.055)),max_w=int(w*.90),center_x=w/2)
+        draw_captions(d,words,t,1,{'ink':(37,47,63),'accent':(194,75,36),'bg':(250,248,242)},y=int(h*(.82 if adaptive and portrait else .915)),size=int(min(w*.048,h*.055)),max_w=int(w*(.82 if adaptive and portrait else .90)),center_x=w*(.46 if adaptive and portrait else .5))
     if scene.get("phase")=="lesson" and duration-t<.55:
         im=Image.blend(im,Image.new("RGB",(w,h),"#FAF8F2"),smoothstep(1-(duration-t)/.55))
     return im
@@ -359,11 +398,12 @@ def captions(v,keywords=()):
 
 def validate(board):
     if board.get('fps',60) not in (30,60):raise ValueError('FPS must be 30 or 60')
-    if board.get('frame','16:9') not in FRAMES:raise ValueError('Invalid frame')
+    if board.get('frame','auto') not in (*FRAMES,'auto'):raise ValueError('Invalid frame')
     scenes=board.get('scenes')
     if not isinstance(scenes,list) or not 1<=len(scenes)<=20:raise ValueError('1–20 scenes required')
     for s in scenes:
         if not isinstance(s.get('voice_text'),str) or not 1<=len(s['voice_text'])<=600:raise ValueError('Invalid narration')
+        if s.get('shot','auto') not in SHOTS:raise ValueError('Invalid shot')
         if s.get('camera','static') not in ('static','push','pull','pan_left','pan_right'):raise ValueError('Invalid camera')
         if s.get('background','office') not in BACKGROUNDS:raise ValueError('Invalid background')
         if not isinstance(s.get('background_events',[]),list) or len(s.get('background_events',[]))>12:raise ValueError('Invalid background events')
@@ -389,6 +429,7 @@ def validate(board):
         for b in s.get('beats',[]):
             if b.get('prop') not in PROPS or not isinstance(b.get('text',''),str) or len(b.get('text',''))>60:raise ValueError('Invalid beat')
             if not b.get('cue') and (not isinstance(b.get('at'),(int,float)) or not 0<=b['at']<=60):raise ValueError('Invalid beat time')
+            if b.get('presentation','auto') not in PRESENTATIONS:raise ValueError('Invalid presentation')
             if b.get('mode','card') not in ('card','object'):raise ValueError('Invalid beat mode')
             if not isinstance(b.get('track','main'),str) or len(b.get('track','main'))>40:raise ValueError('Invalid beat track')
             if not .08<=b.get('width',.30)<=.45:raise ValueError('Invalid beat width')

@@ -22,3 +22,7 @@ Use the same recognizable character throughout a story. Establish the setting, s
 Use complete_story=true, phase on every scene, and a final lesson scene with tail=2.5 seconds. The validator checks structure, not literary quality; editorial review must still confirm the resolution and final warning are meaningful. Probe actual audio duration, verify the final spoken token when timing is available, retain the final composition long enough to read, and fade out after narration. Verify every scene and the complete final audio/video timeline before presenting the file as a finished demo.
 
 Examples: examples/cartoon/cambodia-v34.json and examples/cartoon/online-shopping-v34.json.
+
+## Format and presentation contract
+
+Use measured narration and all scene tails, rounded to the actual number of output frames. At or below 180 seconds the Cartoon production export is vertical 9:16; above 180 seconds it is landscape 16:9. Never simply crop a completed horizontal export. Preview estimates timing from the full storyboard; export decides after generating narration. Reference templates guide style, not fixed layout. Choose framing and animation based on the action, emotion and relevant details. Floating explanatory objects normally need a contrasting surface; integrated objects may be shown directly when the setting supports it. Avoid repeating identical title/presenter/popup compositions. Prefer cinematic staging and natural narration; the presentation director's rules are a starting point, not a substitute for editorial decisions.

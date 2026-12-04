@@ -9,6 +9,8 @@ from kinds.handdrawn.engine import SKILL_SCRIPTS
 from cartoon_v3 import compose,validate,encode_scene,safe_asset,PALETTE,MOODS,POSES,BACKGROUNDS,FRAMES
 from cartoon_beats import resolve,PROPS
 from cartoon_mux import join_clips
+from cartoon_director import output_plan,estimate_duration
+from cartoon_story import scene_duration
 from ffmpeg_util import ffmpeg_exe
 from . import provider
 import tts
@@ -59,24 +61,34 @@ def generate(body:Prompt):
 @router.post("/api/cartoon/preview")
 def preview(board:dict):
     import io
-    b=clean(board);s=b['scenes'][0]
+    b=clean(board);index=board.get('preview_index',0)
+    if not isinstance(index,int) or not 0<=index<len(b['scenes']):raise HTTPException(400,'Invalid scene index')
+    s=dict(b['scenes'][index],layout_policy='adaptive')
+    plan=output_plan(b['scenes'],[estimate_duration(x) for x in b['scenes']],b.get('fps',60))
     tokens=s['voice_text'].split();duration=max(2,len(tokens)*.28)
     try:s=resolve(s,{'words':[{'w':w,'t':i*.28} for i,w in enumerate(tokens)]})
     except ValueError as e:raise HTTPException(400,str(e))
-    img=compose(s,duration*.55,duration,b.get('frame','16:9'),asset_root=ASSETS)
+    img=compose(s,duration*.55,duration,plan['frame'],asset_root=ASSETS)
     img.thumbnail((960,960))
     f=io.BytesIO();img.save(f,format='PNG');return Response(f.getvalue(),media_type="image/png")
 def export(board,root,asset_root=ASSETS,progress=None):
     validate(board);root=Path(root);root.mkdir(parents=True,exist_ok=True)
-    clips=[]
+    prepared=[];clips=[];fps=board.get("fps",60)
+    # Preflight all narration before making the aspect ratio decision.
     for i,s in enumerate(board['scenes']):
         d=root/f"scene-{i:02d}";d.mkdir(exist_ok=True)
         if progress:progress(i,"tts")
         v=tts.synthesize("edge",{},s["voice_text"],str(d),"vi-VN-NamMinhNeural",1.0)
+        duration=scene_duration(s,v,d/"voice.mp3")
+        resolve(s,v)
+        prepared.append((dict(s,layout_policy='adaptive'),d,v,duration))
+    plan=output_plan(board['scenes'],[p[3] for p in prepared],fps)
+    (root/"production-plan.json").write_text(json.dumps(plan,ensure_ascii=False,indent=2))
+    for i,(s,d,v,_) in enumerate(prepared):
         if progress:progress(i,"render")
-        p=d/"clip.mp4";encode_scene(s,v,d/"voice.mp3",p,board.get("frame","16:9"),board.get("fps",60),asset_root)
+        p=d/"clip.mp4";encode_scene(s,v,d/"voice.mp3",p,plan["frame"],fps,asset_root)
         clips.append(p)
-    return join_clips(clips,root/"video.mp4",board.get("fps",60))
+    return join_clips(clips,root/"video.mp4",fps)
 
 @router.post("/api/cartoon/render")
 def render(board:dict):
@@ -89,7 +101,7 @@ def render(board:dict):
         try:
             state("running")
             export(b,d,progress=lambda i,step:state("running",scene=i+1,total=len(b['scenes']),step=step))
-            state("done",url=f"/api/cartoon/jobs/{job}/video")
+            state("done",url=f"/api/cartoon/jobs/{job}/video",plan=json.loads((d/"production-plan.json").read_text()))
         except Exception as e:
             state("error",error=type(e).__name__)
         finally:GATE.release()
