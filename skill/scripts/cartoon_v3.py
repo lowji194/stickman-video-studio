@@ -54,21 +54,29 @@ def outline(p,shape,fill,w=4):p.path(smooth(shape),fill,w=w)
 @lru_cache(maxsize=12)
 def head(role,mood,blink,mouth):
     c=PALETTE[role];im=Image.new('RGBA',(1120,1020));p=Pen(im)
-    # hair behind ears, then asymmetric rounded head.
     if role=='lan':
-        outline(p,[(36,112),(27,22),(76,8),(140,10),(208,4),(246,44),(247,120),(253,190),(222,231),(177,226),(99,239),(42,227),(36,112)],c['hair'])
-    p.ellipse((27,111,65,162),c['skin']);p.ellipse((215,111,251,162),c['skin'])
-    outline(p,[(44,106),(36,49),(80,24),(139,23),(200,22),(239,53),(236,114),(243,177),(205,220),(140,228),(75,224),(34,182),(44,106)],c['skin'],5)
-    if role=='lan':
-        outline(p,[(43,120),(24,65),(64,21),(125,18),(185,5),(233,32),(240,89),(244,119),(237,132),(225,136),(214,102),(184,79),(155,56),(128,87),(87,97),(52,117),(43,120)],c['hair'],5)
+        # A single bob silhouette. The face boundary is the hairline;
+        # no second crown contour drawn over the same hair mass.
+        outline(p,[(30,126),(22,64),(48,19),(101,12),(147,-1),(213,13),(239,55),
+                   (257,91),(250,151),(247,188),(245,225),(216,246),(188,240),
+                   (173,238),(159,232),(140,232),(114,240),(82,243),(56,229),
+                   (35,215),(29,168),(30,126)],c['hair'],5)
+        outline(p,[(48,121),(87,122),(143,86),(169,52),(176,80),(201,109),(226,117),
+                   (231,147),(228,178),(211,198),(194,220),(166,229),(140,229),
+                   (109,229),(80,216),(65,195),(51,178),(42,149),(48,121)],c['skin'],4.5)
+        # Small loose sweep at the side part, not a helmet-like outline.
+        p.line(curve((55,88),(68,60),(112,41),(151,32)), '#896454',3)
+        p.line(curve((185,36),(200,47),(214,63),(220,82)), '#896454',2.5)
     else:
+        p.ellipse((27,111,65,162),c['skin']);p.ellipse((215,111,251,162),c['skin'])
+        outline(p,[(44,106),(36,49),(80,24),(139,23),(200,22),(239,53),(236,114),(243,177),(205,220),(140,228),(75,224),(34,182),(44,106)],c['skin'],5)
         outline(p,[(43,119),(24,80),(42,37),(74,28),(87,10),(146,13),(175,25),(220,17),(245,48),(240,100),(237,122),(229,134),(221,111),(221,87),(206,68),(200,65),(179,88),(148,91),(124,73),(97,93),(68,95),(53,108),(50,119),(46,122),(43,119)],c['hair'],5)
     # brows and eyes; one eyebrow path per side, no overlaps
     worried=mood in ('worried','sad','thinking')
     stern=mood in ('angry','determined')
     for i,x in enumerate((104,178)):
         if worried:
-            dy=1 if i==0 else -1;p.line([(x-15,111+dy*6),(x,103),(x+14,109-dy*5)],INK,6)
+            dy=1 if i==0 else -1;p.line(curve((x-15,110+dy*6),(x-6,104+dy*3),(x+5,104-dy*3),(x+14,110-dy*6)),INK,5)
         elif stern:
             p.line([(x-15,102 if i==0 else 112),(x+15,112 if i==0 else 102)],INK,6)
         else:p.line(curve((x-15,108),(x-7,99),(x+7,99),(x+15,108)),INK,5)
@@ -83,14 +91,32 @@ def head(role,mood,blink,mouth):
     else:p.line(curve((125,164),(132,181),(147,181),(157,164)),INK,4)
     return im
 
+MOTION_FPS=60
+def blend_pt(a,b,f):return tuple(x+(y-x)*f for x,y in zip(a,b))
+def smoothstep(f):
+    f=max(0.,min(1.,f));return f*f*(3-2*f)
+def arm_joints(pose,side,t):
+    swing=math.sin(t*math.pi*2);gesture=math.sin(t*3.6)
+    elbow=(180+side*83,343);hand=(180+side*72,411)
+    if pose=='walk':elbow=(elbow[0]+side*swing*18,337);hand=(hand[0]+side*swing*30,395)
+    if side==1 and pose in ('talk','point','stop','give'):
+        elbow=(263,337+gesture*7)
+        hand=(304,288+gesture*13) if pose!='give' else (321,350+gesture*9)
+        if pose=='stop':hand=(285,264+gesture*9)
+    if side==1 and pose in ('phone','think'):
+        elbow=(267,337);hand=(237,209+gesture*5) if pose=='phone' else (211,232+gesture*3)
+    if pose=='document':
+        elbow=(180+side*91,339);hand=(180+side*43,365+gesture*3)
+    return elbow,hand
+
 @lru_cache(maxsize=24)
-def actor(role,mood,pose,tick,height=930):
+def actor(role,mood,pose,tick,height=930,from_pose=None,blend=1.):
     c=PALETTE[role];im=Image.new('RGBA',(1440,2480));p=Pen(im)
-    t=tick/12; swing=math.sin(t*math.pi*2); walk=pose=='walk'; gesture=math.sin(t*3.6)
+    t=tick/MOTION_FPS; swing=math.sin(t*math.pi*2); walk=(1. if pose=='walk' else 0.)*blend+(1. if from_pose=='walk' else 0.)*(1-blend); gesture=math.sin(t*3.6)
     # Legs and shoes, articulated as thick clean shapes with consistent outline.
     for side in (-1,1):
-        hip=(180+side*29,425);knee=(180+side*35+(swing*19*side if walk else 0),510)
-        foot=(180+side*45+(swing*34*side if walk else 0),584-(max(0,swing*side)*15 if walk else 0))
+        hip=(180+side*29,425);knee=(180+side*35+(swing*19*side*walk),510)
+        foot=(180+side*45+(swing*34*side*walk),584-(max(0,swing*side)*15*walk))
         p.tube([hip,knee,foot],c['pants'],33,4)
         x,y=foot;p.rr((x-18,y-4,x+24,y+15),8,'#292E3A',INK,4)
         p.line([(x-9,y+9),(x+16,y+9)],'#E7E9EE',2)
@@ -120,29 +146,28 @@ def actor(role,mood,pose,tick,height=930):
     # Arms: individual upper arm / forearm / hand; sleeves and cuffs.
     for side in (-1,1):
         sh=(180+side*66,273)
-        elbow=(180+side*83,343);hand=(180+side*72,411)
-        if walk: elbow=(elbow[0]+side*swing*18,337);hand=(hand[0]+side*swing*30,395)
-        if side==1 and pose in ('talk','point','stop','give'):
-            elbow=(263,337+gesture*7);hand=(304,288+gesture*13) if pose!='give' else (321,350+gesture*9)
-        if side==1 and pose in ('phone','think'):
-            elbow=(267,337);hand=(237,209+gesture*5) if pose=='phone' else (211,232+gesture*3)
-        if pose=='document':
-            elbow=(180+side*91,339);hand=(180+side*43,365+gesture*3)
+        elbow,hand=arm_joints(pose,side,t)
+        if from_pose and blend<1:
+            old_elbow,old_hand=arm_joints(from_pose,side,t)
+            elbow=blend_pt(old_elbow,elbow,blend);hand=blend_pt(old_hand,hand,blend)
         sleeve=c['shirt']
         p.tube([sh,elbow],sleeve,31,4)
         p.tube([elbow,hand],sleeve,26,4)
         p.ellipse((hand[0]-17,hand[1]-15,hand[0]+17,hand[1]+17),c['skin'],INK,4)
-        if pose=='phone' and side==1:
+        if pose=='phone' and side==1 and blend>=.65:
             x,y=hand;p.rr((x-13,y-34,x+17,y+18),6,'#303746',INK,3);p.rr((x-8,y-29,x+12,y+10),3,'#C1E1F0');p.ellipse((x,y+12,x+4,y+16),'#FFF',None)
-        if pose=='point' and side==1:
+        if pose=='point' and side==1 and blend>=.65:
             x,y=hand;p.tube([(x+7,y-7),(x+35,y-24)],c['skin'],9,3)
-    if pose=='document':
+    if pose=='document' and blend>=.65:
         p.path([(139,323),(220,320),(227,399),(145,405)],'#FFFDF7',INK,4)
         for yy in (340,352,364,376):p.line([(153,yy),(211,yy-3)],'#A5B5C6',3)
         for x in (137,223):p.ellipse((x-13,350,x+13,376),c['skin'],INK,3)
     # head is a separate layer, subtle nod and blink independent of limbs.
-    face=head(role,mood,tick%37 in (34,35), (tick//2)%3 if pose=='talk' else 0)
-    angle=gesture*2.0 if pose in ('talk','think','phone') else 0
+    blink=(t%3.1)>2.97
+    mouth=int((math.sin(t*math.pi*7)+1)*1.49) if pose=='talk' else 0
+    face=head(role,mood,blink,mouth)
+    tilt=lambda p: gesture*2.0 if p in ('talk','think','phone') else 0.
+    angle=tilt(pose)*blend+tilt(from_pose)*(1-blend)
     face=face.rotate(angle,resample=Image.Resampling.BICUBIC,expand=False)
     im.alpha_composite(face,(160,-8))
     return im.resize((round(height*360/620),height),Image.Resampling.LANCZOS)
@@ -200,8 +225,8 @@ def safe_asset(root,name):
 def sprite(path,mtime):
     with Image.open(path) as im:return im.convert('RGBA')
 @lru_cache(maxsize=8)
-def scaled_actor(role,mood,pose,tick,height):
-    return actor(role,mood,pose,tick,height)
+def scaled_actor(role,mood,pose,tick,height,from_pose=None,blend=1.):
+    return actor(role,mood,pose,tick,height,from_pose,blend)
 
 @lru_cache(maxsize=32)
 def cached_prop(kind,text,w,h):
@@ -211,15 +236,19 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
     w,h=FRAMES[frame];_,top,_,bottom=bounds(w,h);sh=bottom-top
     im=Image.new('RGB',(w,h),'#FAF8F2')
     stage=background(scene.get('background','office'),w,sh).copy().convert('RGBA')
-    tick=int(t*12);d=ImageDraw.Draw(stage)
+    tick=round(t*MOTION_FPS);d=ImageDraw.Draw(stage)
     for a in sorted(scene.get('actors',[]),key=lambda a:a.get('z',0)):
         enter=a.get('enter',0)
         if t<enter:continue
         role=a.get('role','minh');mood=a.get('mood','neutral');pose=a.get('pose','idle')
         xnorm=a.get('x',.5);hn=a.get('height',.72)
+        from_pose=None;blend=1.
         for event in a.get('events',[]):
             if t>=event.get('at',0):
-                mood=event.get('mood',mood);pose=event.get('pose',pose)
+                mood=event.get('mood',mood)
+                next_pose=event.get('pose',pose)
+                if next_pose!=pose:
+                    from_pose=pose;pose=next_pose;blend=smoothstep((t-event.get('at',0))/.38)
                 f=ease((t-event.get('at',0))/.45)
                 xnorm+=(event.get('x',xnorm)-xnorm)*f
                 hn+=(event.get('height',hn)-hn)*f
@@ -231,7 +260,7 @@ def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
             art=art.resize((round(height*art.width/art.height),height),Image.Resampling.LANCZOS)
         else:
             height=min(height,int(w*.45*620/360))
-            art=scaled_actor(role,mood,pose,tick%444,height)
+            art=scaled_actor(role,mood,pose,tick,height,from_pose,blend)
         aw=art.width;x=int(w*xnorm)
         if pose=='walk':x+=int(w*a.get('travel',.06)*min(1,elapsed/2))
         x=max(aw//2+8,min(w-aw//2-8,x))
@@ -281,6 +310,7 @@ def captions(v,keywords=()):
     return build_captions(v,keywords=keywords)
 
 def validate(board):
+    if board.get('fps',60) not in (30,60):raise ValueError('FPS must be 30 or 60')
     if board.get('frame','16:9') not in FRAMES:raise ValueError('Invalid frame')
     scenes=board.get('scenes')
     if not isinstance(scenes,list) or not 1<=len(scenes)<=20:raise ValueError('1–20 scenes required')
@@ -309,7 +339,8 @@ def validate(board):
             for key in ('x','y'):
                 if key in b and not .05<=b[key]<=.95:raise ValueError('Invalid beat position')
     return board
-def encode_scene(scene,v,audio,out,frame='16:9',fps=30,asset_root=None):
+def encode_scene(scene,v,audio,out,frame='16:9',fps=60,asset_root=None):
+    if fps not in (30,60):raise ValueError('FPS must be 30 or 60')
     w,h=FRAMES[frame];duration=float(v['duration'])+.30;n=math.ceil(duration*fps)
     scene=resolve(scene,v);groups=captions(v,scene.get('keywords',[]));out=Path(out)
     cmd=[ffmpeg_exe(),'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(audio),'-af','apad=pad_dur=0.3','-c:v','libx264','-preset','veryfast','-crf','16','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-t',str(n/fps),'-movflags','+faststart',str(out)]

@@ -71,7 +71,7 @@ def export(board,root,asset_root=ASSETS,progress=None):
         if progress:progress(i,"tts")
         v=tts.synthesize("edge",{},s["voice_text"],str(d),"vi-VN-NamMinhNeural",1.0)
         if progress:progress(i,"render")
-        p=d/"clip.mp4";encode_scene(s,v,d/"voice.mp3",p,board.get("frame","16:9"),30,asset_root)
+        p=d/"clip.mp4";encode_scene(s,v,d/"voice.mp3",p,board.get("frame","16:9"),board.get("fps",60),asset_root)
         clips.append(p)
     manifest=root/"concat.txt";manifest.write_text("\n".join("file '"+str(p.resolve())+"'" for p in clips))
     out=root/"video.mp4"
