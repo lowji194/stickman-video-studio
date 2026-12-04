@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from core import store
 from kinds.handdrawn.engine import SKILL_SCRIPTS
 from cartoon_v3 import compose,validate,encode_scene,safe_asset,PALETTE,MOODS,POSES,BACKGROUNDS,FRAMES
+from cartoon_beats import resolve
 from ffmpeg_util import ffmpeg_exe
 from . import provider
 import tts
@@ -55,7 +56,11 @@ def generate(body:Prompt):
 @router.post("/api/cartoon/preview")
 def preview(board:dict):
     import io
-    b=clean(board);s=b['scenes'][0];img=compose(s,1,6,b.get('frame','16:9'),asset_root=ASSETS)
+    b=clean(board);s=b['scenes'][0]
+    tokens=s['voice_text'].split();duration=max(2,len(tokens)*.28)
+    try:s=resolve(s,{'words':[{'w':w,'t':i*.28} for i,w in enumerate(tokens)]})
+    except ValueError as e:raise HTTPException(400,str(e))
+    img=compose(s,duration*.55,duration,b.get('frame','16:9'),asset_root=ASSETS)
     img.thumbnail((960,960))
     f=io.BytesIO();img.save(f,format='PNG');return Response(f.getvalue(),media_type="image/png")
 def export(board,root,asset_root=ASSETS,progress=None):

@@ -6,6 +6,8 @@ from pathlib import Path
 import math, json, subprocess, os
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from ffmpeg_util import ffmpeg_exe
+from cartoon_beats import bounds,ease,prop_card,resolve,PROPS
+from overlay import build_captions,draw_captions
 
 FONTS=Path(__file__).resolve().parents[1]/'assets/fonts'
 INK='#252731'
@@ -20,7 +22,7 @@ MOODS=('neutral','happy','worried','sad','thinking','surprised','angry','determi
 POSES=('idle','talk','phone','think','point','document','give','walk','stop')
 BACKGROUNDS=('office','home','street','meeting','plain')
 FRAMES={'16:9':(1920,1080),'9:16':(1080,1920),'4:5':(1080,1350)}
-def curve(p0,p1,p2,p3,n=14):
+def curve(p0,p1,p2,p3,n=48):
     return [((1-t)**3*p0[0]+3*(1-t)**2*t*p1[0]+3*(1-t)*t*t*p2[0]+t**3*p3[0],
              (1-t)**3*p0[1]+3*(1-t)**2*t*p1[1]+3*(1-t)*t*t*p2[1]+t**3*p3[1]) for t in (i/n for i in range(n+1))]
 def smooth(points):
@@ -30,7 +32,7 @@ def smooth(points):
     if (len(points)-1)%3:out.extend(points[-((len(points)-1)%3):])
     return out
 class Pen:
-    def __init__(self,im,s=2):
+    def __init__(self,im,s=4):
         self.im=im;self.d=ImageDraw.Draw(im);self.s=s
     def pts(self,p):return [(round(x*self.s),round(y*self.s)) for x,y in p]
     def box(self,b):return tuple(round(x*self.s) for x in b)
@@ -49,9 +51,9 @@ class Pen:
         self.line(p,INK,width+outline*2);self.line(p,fill,width)
 def outline(p,shape,fill,w=4):p.path(smooth(shape),fill,w=w)
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=12)
 def head(role,mood,blink,mouth):
-    c=PALETTE[role];im=Image.new('RGBA',(560,510));p=Pen(im)
+    c=PALETTE[role];im=Image.new('RGBA',(1120,1020));p=Pen(im)
     # hair behind ears, then asymmetric rounded head.
     if role=='lan':
         outline(p,[(36,112),(27,22),(76,8),(140,10),(208,4),(246,44),(247,120),(253,190),(222,231),(177,226),(99,239),(42,227),(36,112)],c['hair'])
@@ -81,9 +83,9 @@ def head(role,mood,blink,mouth):
     else:p.line(curve((125,164),(132,181),(147,181),(157,164)),INK,4)
     return im
 
-@lru_cache(maxsize=48)
-def actor(role,mood,pose,tick):
-    c=PALETTE[role];im=Image.new('RGBA',(720,1240));p=Pen(im)
+@lru_cache(maxsize=24)
+def actor(role,mood,pose,tick,height=930):
+    c=PALETTE[role];im=Image.new('RGBA',(1440,2480));p=Pen(im)
     t=tick/12; swing=math.sin(t*math.pi*2); walk=pose=='walk'; gesture=math.sin(t*3.6)
     # Legs and shoes, articulated as thick clean shapes with consistent outline.
     for side in (-1,1):
@@ -142,8 +144,8 @@ def actor(role,mood,pose,tick):
     face=head(role,mood,tick%37 in (34,35), (tick//2)%3 if pose=='talk' else 0)
     angle=gesture*2.0 if pose in ('talk','think','phone') else 0
     face=face.rotate(angle,resample=Image.Resampling.BICUBIC,expand=False)
-    im.alpha_composite(face,(80,-4))
-    return im.resize((540,930),Image.Resampling.LANCZOS)
+    im.alpha_composite(face,(160,-8))
+    return im.resize((round(height*360/620),height),Image.Resampling.LANCZOS)
 
 @lru_cache(maxsize=64)
 def font(n,bold=False):return ImageFont.truetype(str(FONTS/('BeVietnamPro-SemiBold.ttf' if bold else 'BeVietnamPro-Regular.ttf')),n)
@@ -197,66 +199,87 @@ def safe_asset(root,name):
 @lru_cache(maxsize=32)
 def sprite(path,mtime):
     with Image.open(path) as im:return im.convert('RGBA')
-@lru_cache(maxsize=48)
+@lru_cache(maxsize=8)
 def scaled_actor(role,mood,pose,tick,height):
-    art=actor(role,mood,pose,tick)
-    return art.resize((round(height*art.width/art.height),height),Image.Resampling.BICUBIC)
+    return actor(role,mood,pose,tick,height)
+
+@lru_cache(maxsize=32)
+def cached_prop(kind,text,w,h):
+    return prop_card(kind,text,w,h,font)
 
 def compose(scene,t,duration,frame='16:9',words=(),asset_root=None):
-    w,h=FRAMES[frame];im=background(scene.get('background','office'),w,h).copy().convert('RGBA')
-    d=ImageDraw.Draw(im); tick=int(t*12)
+    w,h=FRAMES[frame];_,top,_,bottom=bounds(w,h);sh=bottom-top
+    im=Image.new('RGB',(w,h),'#FAF8F2')
+    stage=background(scene.get('background','office'),w,sh).copy().convert('RGBA')
+    tick=int(t*12);d=ImageDraw.Draw(stage)
     for a in sorted(scene.get('actors',[]),key=lambda a:a.get('z',0)):
-        if t<a.get('enter',0):continue
+        enter=a.get('enter',0)
+        if t<enter:continue
         role=a.get('role','minh');mood=a.get('mood','neutral');pose=a.get('pose','idle')
+        xnorm=a.get('x',.5);hn=a.get('height',.72)
         for event in a.get('events',[]):
-            if t>=event['at']:mood=event.get('mood',mood);pose=event.get('pose',pose)
-        elapsed=t-a.get('enter',0);fade=min(1,elapsed/.25)
+            if t>=event.get('at',0):
+                mood=event.get('mood',mood);pose=event.get('pose',pose)
+                f=ease((t-event.get('at',0))/.45)
+                xnorm+=(event.get('x',xnorm)-xnorm)*f
+                hn+=(event.get('height',hn)-hn)*f
+        elapsed=t-enter
+        height=min(int(sh*.93),int(h*hn))
         if a.get('asset'):
             p=safe_asset(asset_root,a['asset']);art=sprite(str(p),p.stat().st_mtime_ns)
-        height=int(h*a.get('height',.72))
-        if not a.get('asset'):
-            art=scaled_actor(role,mood,pose,tick%444,height)
+            height=min(height,int(w*.43*art.height/art.width),art.height)
+            art=art.resize((round(height*art.width/art.height),height),Image.Resampling.LANCZOS)
         else:
-            art=art.resize((round(height*art.width/art.height),height),Image.Resampling.BICUBIC)
-        width=art.width
-        x=int(w*a.get('x',.5));y=int(h*a.get('y',.82));dy=round(math.sin(t*3)*2)
+            height=min(height,int(w*.45*620/360))
+            art=scaled_actor(role,mood,pose,tick%444,height)
+        aw=art.width;x=int(w*xnorm)
         if pose=='walk':x+=int(w*a.get('travel',.06)*min(1,elapsed/2))
-        if fade<1:
-            art=art.copy();art.putalpha(art.getchannel('A').point(lambda v:round(v*fade)))
-        d.ellipse((x-width*.28,y-8,x+width*.28,y+10),fill=(161,151,142,255))
-        im.alpha_composite(art,(x-width//2,y-height+dy))
+        x=max(aw//2+8,min(w-aw//2-8,x))
+        y=min(sh-13,max(height+5,int(h*a.get('y',.82))-top))
+        f=ease(elapsed/.36);dy=round((1-f)*sh*.06+math.sin(t*3)*2)
+        if f<1:
+            art=art.copy();art.putalpha(art.getchannel('A').point(lambda v:round(v*f)))
+        d.ellipse((x-aw*.21,y-7,x+aw*.21,y+8),fill=(161,151,142,255))
+        stage.alpha_composite(art,(x-aw//2,y-height+dy))
+    # Show a different illustrated object at each semantic beat.
+    active=[b for b in scene.get('beats',[]) if t>=b.get('at',0)]
+    if active:
+        b=active[-1];age=t-b.get('at',0)
+        if age<=b.get('hold',5):
+            f=ease(age/.36);cw=int(min(w*.30,sh*.49));ch=int(cw*.86)
+            x=int(w*b.get('x',.78)-cw/2);y=int(sh*b.get('y',.48)-ch/2+sh*.05*(1-f))
+            x=max(6,min(w-cw-6,x));y=max(6,min(sh-ch-6,y))
+            card=cached_prop(b['prop'],b.get('text',''),cw,ch)
+            if f<1:
+                card=card.copy();card.putalpha(card.getchannel('A').point(lambda v:round(v*f)))
+            stage.alpha_composite(card,(x,y))
     camera=scene.get('camera','static')
     if camera in ('push','pull','pan_left','pan_right'):
         f=min(1,t/max(duration,.1));f=f*f*(3-2*f)
-        z=1+.08*(1-f if camera=='pull' else f) if camera in ('push','pull') else 1.06
-        nw,nh=round(w*z),round(h*z);im=im.resize((nw,nh),Image.Resampling.BICUBIC)
-        ox=round((nw-w)*(f if camera=='pan_right' else 1-f if camera=='pan_left' else .5));oy=(nh-h)//2
-        im=im.crop((ox,oy,ox+w,oy+h))
-    d=ImageDraw.Draw(im)
-    # deliberately restrained editorial typography, no banners covering faces.
-    label=scene.get('label',''); title=scene.get('title','')
+        z=1+.05*(1-f if camera=='pull' else f) if camera in ('push','pull') else 1.04
+        nw,nh=round(w*z),round(sh*z);stage=stage.resize((nw,nh),Image.Resampling.BICUBIC)
+        ox=round((nw-w)*(f if camera=='pan_right' else 1-f if camera=='pan_left' else .5));oy=(nh-sh)//2
+        stage=stage.crop((ox,oy,ox+w,oy+sh))
+    # Hard clipping: actor, props and camera cannot paint over the typography bands.
+    im.paste(stage.convert('RGB'),(0,top));d=ImageDraw.Draw(im)
+    label=scene.get('label','');title=scene.get('title','')
     if label:
-        f=font(max(22,int(w*.018)),True); tw=d.textlength(label,font=f)
-        d.rounded_rectangle((int(w*.055),int(h*.045),int(w*.055+tw+30),int(h*.045+f.size+20)),radius=12,fill='#25334D')
-        d.text((int(w*.055)+15,int(h*.045)+9),label,font=f,fill='white')
+        f=fit_text(d,label,w*.87,int(min(w*.025,h*.029)))
+        tw=d.textlength(label,font=f);x=int(w*.045);y=int(h*.022)
+        d.rounded_rectangle((x,y,x+tw+20,y+f.size+12),radius=9,fill='#25334D')
+        d.text((x+10,y+5),label,font=f,fill='white')
     if title:
-        f=fit_text(d,title,w*.89,int(min(w*.047,h*.062)))
-        d.text((int(w*.055),int(h*.095)),title,font=f,fill='#222D43',stroke_width=0)
-    # subtitle strip, timed from word boundary chunks (not one long scene paragraph)
+        f=fit_text(d,title,w*.91,int(min(w*.044,h*.052)))
+        d.text((int(w*.045),int(h*.118)),title,font=f,fill='#222D43',anchor='lm')
+    d.line((0,top-1,w,top-1),fill='#DBDFE1',width=2)
+    d.line((0,bottom,w,bottom),fill='#DBDFE1',width=2)
     if words:
-        idx=max((i for i,g in enumerate(words) if g[0]<=t),default=-1)
-        if idx>=0 and t<words[idx][1]+.15:
-            text=words[idx][2];f=font(max(23,int(min(w*.037,h*.044))),True)
-            lines=wrap(d,text,w*.83,f);lh=int(f.size*1.25);bottom=int(h*.965);top=bottom-lh*len(lines)-25
-            d.rounded_rectangle((int(w*.045),top,int(w*.955),bottom),radius=17,fill='#202B40')
-            for j,line in enumerate(lines):d.text(((w-d.textlength(line,font=f))/2,top+10+j*lh),line,font=f,fill='#FFFDF7')
-    return im.convert('RGB')
-def captions(v):
-    ws=v.get('words',[]);groups=[]
-    for i in range(0,len(ws),7):
-        chunk=ws[i:i+7]
-        groups.append((chunk[0]['t'],chunk[-1]['t']+chunk[-1].get('d',.25),' '.join(str(x['w']) for x in chunk)))
-    return groups
+        draw_captions(d,words,t,1,{'ink':(37,47,63),'accent':(194,75,36),'bg':(250,248,242)},y=int(h*.915),size=int(min(w*.045,h*.055)),max_w=int(w*.90),center_x=w/2)
+    return im
+
+def captions(v,keywords=()):
+    return build_captions(v,keywords=keywords)
+
 def validate(board):
     if board.get('frame','16:9') not in FRAMES:raise ValueError('Invalid frame')
     scenes=board.get('scenes')
@@ -274,13 +297,22 @@ def validate(board):
                 if key in a and (not isinstance(a[key],(int,float)) or not lo<=a[key]<=hi):raise ValueError('Invalid '+key)
             if len(a.get('events',[]))>20:raise ValueError('Too many events')
             for e in a.get('events',[]):
-                if not isinstance(e.get('at'),(int,float)) or not 0<=e['at']<=60:raise ValueError('Invalid event time')
+                if not e.get('cue') and (not isinstance(e.get('at'),(int,float)) or not 0<=e['at']<=60):raise ValueError('Invalid event time')
                 if 'mood' in e and e['mood'] not in MOODS or 'pose' in e and e['pose'] not in POSES:raise ValueError('Invalid event preset')
+                for key,lo,hi in [('x',.05,.95),('height',.15,.80)]:
+                    if key in e and (not isinstance(e[key],(int,float)) or not lo<=e[key]<=hi):raise ValueError('Invalid event '+key)
+        if not isinstance(s.get('beats',[]),list) or len(s.get('beats',[]))>30:raise ValueError('Invalid beats')
+        if not isinstance(s.get('keywords',[]),list) or any(not isinstance(k,str) for k in s.get('keywords',[])):raise ValueError('Invalid keywords')
+        for b in s.get('beats',[]):
+            if b.get('prop') not in PROPS or not isinstance(b.get('text',''),str) or len(b.get('text',''))>60:raise ValueError('Invalid beat')
+            if not b.get('cue') and (not isinstance(b.get('at'),(int,float)) or not 0<=b['at']<=60):raise ValueError('Invalid beat time')
+            for key in ('x','y'):
+                if key in b and not .05<=b[key]<=.95:raise ValueError('Invalid beat position')
     return board
 def encode_scene(scene,v,audio,out,frame='16:9',fps=30,asset_root=None):
     w,h=FRAMES[frame];duration=float(v['duration'])+.30;n=math.ceil(duration*fps)
-    groups=captions(v);out=Path(out)
-    cmd=[ffmpeg_exe(),'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(audio),'-af','apad=pad_dur=0.3','-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-t',str(n/fps),'-movflags','+faststart',str(out)]
+    scene=resolve(scene,v);groups=captions(v,scene.get('keywords',[]));out=Path(out)
+    cmd=[ffmpeg_exe(),'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(audio),'-af','apad=pad_dur=0.3','-c:v','libx264','-preset','veryfast','-crf','16','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-t',str(n/fps),'-movflags','+faststart',str(out)]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=subprocess.PIPE)
     try:
         for i in range(n):p.stdin.write(compose(scene,i/fps,duration,frame,groups,asset_root).tobytes())

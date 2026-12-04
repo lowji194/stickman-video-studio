@@ -16,3 +16,6 @@ Configure the service environment with STICKMAN_IMAGE_BASE_URL (https://gpt.thel
 - Tests: .venv/bin/python -m unittest discover -s tests -v (13 tests passed). Frontend npm build passed. Full HD landscape video export and decoding passed; portrait and 4:5 verified at frame level only.
 
 Remaining: live GPT Image verification, automatic AI sprite segmentation, true lip sync, dedicated scene director, production service, full browser end-to-end QA and visual approval.
+
+## V3.1 — narrative beats and anti-aliasing
+Characters render at 4x logical coordinates (1440x2480) and downsample directly to target size with Lanczos; curves use 48 subdivisions. The encoder uses CRF 16. The title, stage and subtitle bands are separate; actor and camera content is clipped to the stage. Optional `beats` use `cue` (a phrase in the narration) or `at` (seconds) and `prop`, `text`, `x`, `y`, `hold`. Actor events can use cue-timed mood, pose, position and height. The renderer resolves cues against actual word timestamps and uses the original karaoke caption engine with `keywords`. Preview estimates timing before TTS. The four-scene demo contains 15 illustrated beats. This version still uses procedural characters and discrete poses, not the original progressive pencil-stroke animation or live GPT Image generation.

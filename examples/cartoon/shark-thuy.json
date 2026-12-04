@@ -1,9 +1,408 @@
 {
- "frame":"16:9",
- "scenes":[
- {"label":"TÌNH HUỐNG GIẢ ĐỊNH","title":"Khi danh tiếng tạo niềm tin","background":"home","camera":"static","voice_text":"Đây là Minh, một nhân viên văn phòng. Anh muốn tiền tiết kiệm sinh lời, và dễ bị thuyết phục bởi một thương hiệu nổi tiếng.","actors":[{"role":"minh","mood":"happy","pose":"phone","x":0.48,"height":0.74,"events":[{"at":3,"mood":"thinking","pose":"think"}]}]},
- {"label":"TÌNH HUỐNG GIẢ ĐỊNH","title":"Đừng bỏ qua hợp đồng","background":"meeting","camera":"static","voice_text":"Minh nghe lời giới thiệu về một cơ hội đầu tư. Nhưng anh chưa kiểm tra quyền sở hữu, điều khoản hợp đồng và nguồn tiền trả lợi nhuận.","actors":[{"role":"minh","mood":"thinking","pose":"document","x":0.33,"height":0.71},{"role":"advisor","mood":"neutral","pose":"talk","x":0.69,"height":0.71}]},
- {"label":"THÔNG TIN ĐÃ CÔNG BỐ · 2026","title":"Vụ án Egroup và Egame","background":"office","camera":"static","voice_text":"Trong thông báo ngày ba tháng hai năm hai nghìn không trăm hai mươi sáu, Bộ Công an đề cập các hợp đồng hợp tác chiến lược và mua cổ phần khống trong vụ án Egroup, Egame.","actors":[{"role":"advisor","mood":"determined","pose":"point","x":0.30,"height":0.72},{"role":"lan","mood":"worried","pose":"document","x":0.69,"height":0.70}]},
- {"label":"BÀI HỌC PHÒNG TRÁNH","title":"Kiểm chứng trước khi xuống tiền","background":"home","camera":"static","voice_text":"Câu chuyện của Minh là tình huống minh họa. Bài học là kiểm tra pháp lý, đọc kỹ điều khoản, và không xem danh tiếng như một bảo đảm cho khoản đầu tư.","actors":[{"role":"minh","mood":"determined","pose":"talk","x":0.32,"height":0.72},{"role":"lan","mood":"neutral","pose":"document","x":0.69,"height":0.70}]}
- ]
+  "frame": "16:9",
+  "scenes": [
+    {
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Khi danh tiếng tạo niềm tin",
+      "background": "home",
+      "camera": "static",
+      "voice_text": "Đây là Minh, một nhân viên văn phòng. Anh muốn tiền tiết kiệm sinh lời, và dễ bị thuyết phục bởi một thương hiệu nổi tiếng.",
+      "actors": [
+        {
+          "role": "minh",
+          "mood": "happy",
+          "pose": "phone",
+          "x": 0.27,
+          "height": 0.72,
+          "events": [
+            {
+              "cue": "nhân viên văn phòng",
+              "pose": "idle",
+              "mood": "neutral",
+              "height": 0.72
+            },
+            {
+              "cue": "tiền tiết kiệm",
+              "pose": "phone",
+              "mood": "happy",
+              "height": 0.63
+            },
+            {
+              "cue": "thương hiệu",
+              "pose": "think",
+              "mood": "thinking",
+              "height": 0.72
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "nhân viên văn phòng",
+          "prop": "office",
+          "text": "Nhân viên văn phòng",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "tiền tiết kiệm",
+          "prop": "money",
+          "text": "Tiền tiết kiệm",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "thương hiệu",
+          "prop": "brand",
+          "text": "Thương hiệu",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        }
+      ],
+      "keywords": [
+        "nhân viên văn phòng",
+        "tiền tiết kiệm",
+        "thương hiệu"
+      ]
+    },
+    {
+      "label": "TÌNH HUỐNG GIẢ ĐỊNH",
+      "title": "Đừng bỏ qua hợp đồng",
+      "background": "meeting",
+      "camera": "static",
+      "voice_text": "Minh nghe lời giới thiệu về một cơ hội đầu tư. Nhưng anh chưa kiểm tra quyền sở hữu, điều khoản hợp đồng và nguồn tiền trả lợi nhuận.",
+      "actors": [
+        {
+          "role": "minh",
+          "mood": "thinking",
+          "pose": "document",
+          "x": 0.27,
+          "height": 0.72,
+          "events": [
+            {
+              "cue": "cơ hội đầu tư",
+              "pose": "talk",
+              "mood": "neutral",
+              "height": 0.72
+            },
+            {
+              "cue": "quyền sở hữu",
+              "pose": "think",
+              "mood": "worried",
+              "height": 0.63
+            },
+            {
+              "cue": "điều khoản",
+              "pose": "document",
+              "mood": "thinking",
+              "height": 0.72
+            },
+            {
+              "cue": "nguồn tiền",
+              "pose": "point",
+              "mood": "worried",
+              "height": 0.63
+            }
+          ]
+        },
+        {
+          "role": "advisor",
+          "mood": "neutral",
+          "pose": "talk",
+          "x": 0.49,
+          "height": 0.58,
+          "enter": 0.6,
+          "events": [
+            {
+              "cue": "cơ hội đầu tư",
+              "mood": "worried",
+              "pose": "document"
+            },
+            {
+              "cue": "quyền sở hữu",
+              "mood": "thinking",
+              "pose": "think"
+            },
+            {
+              "cue": "điều khoản",
+              "mood": "worried",
+              "pose": "document"
+            },
+            {
+              "cue": "nguồn tiền",
+              "mood": "thinking",
+              "pose": "think"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "cơ hội đầu tư",
+          "prop": "money",
+          "text": "Cơ hội đầu tư",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "quyền sở hữu",
+          "prop": "ownership",
+          "text": "Quyền sở hữu",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "điều khoản",
+          "prop": "contract",
+          "text": "Hợp đồng",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "nguồn tiền",
+          "prop": "cashflow",
+          "text": "Dòng tiền",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        }
+      ],
+      "keywords": [
+        "cơ hội đầu tư",
+        "quyền sở hữu",
+        "điều khoản",
+        "nguồn tiền"
+      ]
+    },
+    {
+      "label": "THÔNG TIN ĐÃ CÔNG BỐ · 2026",
+      "title": "Vụ án Egroup và Egame",
+      "background": "office",
+      "camera": "static",
+      "voice_text": "Trong thông báo ngày ba tháng hai năm hai nghìn không trăm hai mươi sáu, Bộ Công an đề cập các hợp đồng hợp tác chiến lược và mua cổ phần khống trong vụ án Egroup, Egame.",
+      "actors": [
+        {
+          "role": "advisor",
+          "mood": "determined",
+          "pose": "point",
+          "x": 0.27,
+          "height": 0.72,
+          "events": [
+            {
+              "cue": "thông báo",
+              "pose": "point",
+              "mood": "determined",
+              "height": 0.72
+            },
+            {
+              "cue": "Bộ Công an",
+              "pose": "talk",
+              "mood": "neutral",
+              "height": 0.63
+            },
+            {
+              "cue": "hợp đồng",
+              "pose": "document",
+              "mood": "thinking",
+              "height": 0.72
+            },
+            {
+              "cue": "cổ phần",
+              "pose": "stop",
+              "mood": "worried",
+              "height": 0.63
+            }
+          ]
+        },
+        {
+          "role": "lan",
+          "mood": "worried",
+          "pose": "document",
+          "x": 0.49,
+          "height": 0.58,
+          "enter": 0.6,
+          "events": [
+            {
+              "cue": "thông báo",
+              "mood": "worried",
+              "pose": "document"
+            },
+            {
+              "cue": "Bộ Công an",
+              "mood": "thinking",
+              "pose": "think"
+            },
+            {
+              "cue": "hợp đồng",
+              "mood": "worried",
+              "pose": "document"
+            },
+            {
+              "cue": "cổ phần",
+              "mood": "thinking",
+              "pose": "think"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "thông báo",
+          "prop": "calendar",
+          "text": "03/02/2026",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "Bộ Công an",
+          "prop": "investigation",
+          "text": "Thông báo điều tra",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "hợp đồng",
+          "prop": "contract",
+          "text": "Hợp tác chiến lược",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "cổ phần",
+          "prop": "warning",
+          "text": "Cổ phần khống",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        }
+      ],
+      "keywords": [
+        "thông báo",
+        "Bộ Công an",
+        "hợp đồng",
+        "cổ phần"
+      ]
+    },
+    {
+      "label": "BÀI HỌC PHÒNG TRÁNH",
+      "title": "Kiểm chứng trước khi xuống tiền",
+      "background": "home",
+      "camera": "static",
+      "voice_text": "Câu chuyện của Minh là tình huống minh họa. Bài học là kiểm tra pháp lý, đọc kỹ điều khoản, và không xem danh tiếng như một bảo đảm cho khoản đầu tư.",
+      "actors": [
+        {
+          "role": "minh",
+          "mood": "determined",
+          "pose": "talk",
+          "x": 0.27,
+          "height": 0.72,
+          "events": [
+            {
+              "cue": "tình huống minh họa",
+              "pose": "think",
+              "mood": "worried",
+              "height": 0.72
+            },
+            {
+              "cue": "kiểm tra pháp lý",
+              "pose": "stop",
+              "mood": "determined",
+              "height": 0.63
+            },
+            {
+              "cue": "đọc kỹ",
+              "pose": "document",
+              "mood": "thinking",
+              "height": 0.72
+            },
+            {
+              "cue": "danh tiếng",
+              "pose": "point",
+              "mood": "happy",
+              "height": 0.63
+            }
+          ]
+        },
+        {
+          "role": "lan",
+          "mood": "neutral",
+          "pose": "document",
+          "x": 0.49,
+          "height": 0.58,
+          "enter": 0.6,
+          "events": [
+            {
+              "cue": "tình huống minh họa",
+              "mood": "worried",
+              "pose": "document"
+            },
+            {
+              "cue": "kiểm tra pháp lý",
+              "mood": "thinking",
+              "pose": "think"
+            },
+            {
+              "cue": "đọc kỹ",
+              "mood": "worried",
+              "pose": "document"
+            },
+            {
+              "cue": "danh tiếng",
+              "mood": "thinking",
+              "pose": "think"
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "cue": "tình huống minh họa",
+          "prop": "warning",
+          "text": "Tình huống minh họa",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "kiểm tra pháp lý",
+          "prop": "shield",
+          "text": "Kiểm tra pháp lý",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "đọc kỹ",
+          "prop": "contract",
+          "text": "Đọc kỹ điều khoản",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        },
+        {
+          "cue": "danh tiếng",
+          "prop": "check",
+          "text": "Kiểm chứng",
+          "x": 0.79,
+          "y": 0.47,
+          "hold": 8
+        }
+      ],
+      "keywords": [
+        "tình huống minh họa",
+        "kiểm tra pháp lý",
+        "đọc kỹ",
+        "danh tiếng"
+      ]
+    }
+  ]
 }
